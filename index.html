@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="en"><head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#11141b"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CNC Machining Toolkit</title>
+<style>
+:root{--bg:#f1f1ef;--fg:#1b1b1a;--mut:#66665f;--card:#fff;--bd:#d0d0c9;--acc:#c2410c;--prof:#1d4ed8;--err:#b91c1c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151514;--fg:#ececea;--mut:#9a9a93;--card:#1f1f1d;--bd:#36362f;--acc:#fb923c;--prof:#60a5fa;--err:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151514;--fg:#ececea;--mut:#9a9a93;--card:#1f1f1d;--bd:#36362f;--acc:#fb923c;--prof:#60a5fa;--err:#f87171;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:12px}
+h1{font-size:18px;margin:2px 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:10px}
+.hide{display:none!important}
+.ft{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cn{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.ib{background:var(--bg);border:2px solid var(--bd);border-radius:8px;padding:3px;cursor:pointer;color:var(--fg);width:auto}
+.ib.on{border-color:var(--acc)}
+.ib svg{width:100%;height:auto;display:block;max-height:46px}
+.cap{display:block;font-size:11px;line-height:1.15;color:var(--mut);text-align:center;margin-top:2px}
+.g2,.g3{display:grid;gap:8px;margin-bottom:8px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+.f{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+input,button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:8px;min-width:0;width:100%;box-sizing:border-box}
+button{width:auto;cursor:pointer;padding:8px 12px}
+.tg{flex:1}.tg.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.row input{width:70px}
+.pri{background:var(--acc);color:#fff;border:0;font-weight:600}
+svg#sv{width:100%;height:230px;display:block;background:var(--bg);border-radius:8px}
+pre{margin:0 0 8px;padding:10px;background:var(--bg);border-radius:8px;overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:20px}
+#err{color:var(--err);font-size:13px;margin:0 0 8px}
+.s{font-size:12px;color:var(--mut);margin:6px 0 0}
+.lk{padding:0 4px;border:0;background:transparent;font-size:13px;cursor:pointer;width:auto}
+input.locked{border-color:var(--acc)}
+.hm{display:grid;gap:10px}
+.tile{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;color:var(--fg);width:100%;box-sizing:border-box}
+.tile b{font-size:17px}.tile span{font-size:13px;color:var(--mut)}.tile i{font-size:11px;font-style:normal;color:var(--acc)}
+.soon{opacity:.6}
+.srow{display:grid;grid-template-columns:78px 1fr 1fr 34px;gap:6px;align-items:center}
+.srow2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.srow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
+.sbox{border:1px solid var(--bd);border-radius:8px;padding:6px;margin-bottom:6px}
+.srow select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:8px 2px;min-width:0;width:100%;box-sizing:border-box}
+.srow button{padding:8px 0;width:100%}
+.pin{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pin svg#sv{height:150px}.pin .s{display:none}
+.sc{display:flex;align-items:center;gap:6px}.sc b{min-width:16px;text-align:center}
+.sm{flex:1;font-size:13px;cursor:pointer;min-width:0}.sm small{display:block;color:var(--mut);font-size:11px}
+.act{display:flex;gap:3px}.act button{padding:3px 7px;font-size:12px}
+.fr{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:6px;margin-top:6px}
+.mrow{margin-top:6px}.mrow button{padding:3px 8px;font-size:12px}
+.chip{display:flex;align-items:center;gap:6px;margin:-2px 0 6px 22px;font-size:12px;color:var(--mut)}
+.chip input{width:80px;padding:4px 6px}
+select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:6px 4px;min-width:0;box-sizing:border-box}
+.fr select{width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:8px 10px}
+.sug{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.sug button{display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:left;padding:6px 6px 8px;background:var(--bg)}.sug span{font-size:12px;font-weight:600}
+.tile b em{font-style:normal;font-size:12px;color:var(--acc);margin-left:8px}
+.fam{width:100%;display:flex;justify-content:space-between;margin-top:6px;text-align:left}
+/* ---- theme v2 ---- */
+:root{--bg:#eef0f3;--fg:#171a1f;--mut:#667085;--card:#ffffff;--bd:#dfe3ea;--acc:#e8590c;--acc2:#ff7a2b;--prof:#2563eb;--err:#d92d20;--shadow:0 1px 2px rgba(16,24,40,.06),0 6px 16px rgba(16,24,40,.06);--r:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1116;--fg:#eceef2;--mut:#98a2b3;--card:#171b22;--bd:#2a313c;--acc:#ff8a3d;--acc2:#ffa35c;--prof:#6ea0ff;--err:#ff7b72;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 20px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#0e1116;--fg:#eceef2;--mut:#98a2b3;--card:#171b22;--bd:#2a313c;--acc:#ff8a3d;--acc2:#ffa35c;--prof:#6ea0ff;--err:#ff7b72;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 20px rgba(0,0,0,.35)}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:680px;padding:14px 14px 48px;animation:fadeUp .25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;letter-spacing:-.01em;margin:6px 0 14px}
+h1 button{border-radius:999px;background:var(--card);border:1px solid var(--bd);padding:6px 13px!important;font-size:13px!important;font-weight:600;margin-right:0!important;box-shadow:var(--shadow)}
+.card{border-radius:var(--r);border:1px solid var(--bd);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+input,select{font-size:16px;border-radius:10px;padding:10px 11px;border:1px solid var(--bd);background:var(--bg);transition:border-color .15s ease,box-shadow .15s ease}
+input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+input[type=checkbox]{accent-color:var(--acc)}
+.f{gap:5px}.f span{font-size:12px;font-weight:600;color:var(--mut)}
+.g2,.g3{gap:10px;margin-bottom:10px}
+button{border-radius:10px;transition:transform .08s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease}
+button:active{transform:scale(.97)}
+button:not(.pri):not(.tg):not(.tile):hover{border-color:var(--acc)}
+.tg{border-radius:10px;font-weight:600;padding:10px 12px}
+.tg.on{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 2px 8px color-mix(in srgb,var(--acc) 40%,transparent)}
+.pri{background:linear-gradient(180deg,var(--acc2),var(--acc));color:#fff;border:0;font-weight:700;letter-spacing:.02em;box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 35%,transparent)}
+.ib{border-radius:12px;background:var(--bg)}
+.ib.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.cap{font-weight:600}
+.row{gap:10px}
+.tile{border-radius:var(--r);box-shadow:var(--shadow);transition:transform .1s ease,border-color .15s ease}
+button.tile:hover{border-color:var(--acc)}
+button.tile:active{transform:scale(.985)}
+.tile.home{flex-direction:row;align-items:center;gap:14px;padding:16px}
+.tile.home .ti{width:54px;height:54px;flex:none;border-radius:15px;background:color-mix(in srgb,var(--acc) 14%,transparent);display:grid;place-items:center;color:var(--acc)}
+.tile.home .ti svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile.home .tt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tile.home b{font-size:17px}.tile.home span{font-size:13px;line-height:1.35}
+.tile.soon{opacity:.55;box-shadow:none;border-style:dashed}
+.hm{gap:12px}
+.hero{display:flex;align-items:center;gap:14px;margin:8px 2px 18px}
+.hero .logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,var(--acc2),var(--acc));display:grid;place-items:center;color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 40%,transparent)}
+.hero .logo svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hero .ht{font-size:22px;font-weight:800;letter-spacing:-.02em}.hero .hs{font-size:13px;color:var(--mut);margin-top:2px}
+.chips button{border-radius:999px;padding:9px 14px;font-weight:600}
+.sbox{border-radius:12px;background:var(--bg)}
+.chip select,.fr select{border-radius:8px}
+pre{background:#0b0f14;color:#d6e2f0;border:1px solid #1e2630;border-radius:12px;padding:13px;font-size:13.5px;line-height:1.6;letter-spacing:.01em}
+svg#sv{background-color:var(--bg);background-image:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);background-size:22px 22px;border-radius:12px;border:1px solid var(--bd)}
+#err,#terr,#cerr{font-weight:600}
+.s{line-height:1.5}
+details>summary{font-weight:600}
+#matCh{display:flex;flex-wrap:wrap;gap:6px}#matCh .tg{flex:0 0 auto;width:auto;min-width:0;height:auto;white-space:nowrap;padding:8px 14px}
+#tpCh{display:flex;flex-wrap:wrap;gap:6px}#tpCh .tg{flex:0 0 auto;width:auto;min-width:0;height:auto;white-space:nowrap;padding:8px 14px}#tpT{width:100%;border-collapse:collapse;font-size:13px}#tpT th,#tpT td{text-align:left;padding:6px 4px;border-bottom:1px solid rgba(128,128,128,.25);white-space:nowrap}#tpT th{font-size:12px;opacity:.7}#tpT small{font-size:11px;opacity:.75}#tpU .tg{flex:0 0 auto;padding:8px 18px}
+#uBar{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 12px 0;font-size:13px;color:var(--mut)}#uBar span{cursor:pointer}#uBar .on{color:var(--fg);font-weight:700}#uSw{position:relative;width:44px;height:24px;padding:0;border-radius:12px;background:var(--bd);flex:0 0 auto}#uSw i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--fg);transition:left .15s}#uSw[aria-checked="true"]{background:var(--acc)}#uSw[aria-checked="true"] i{left:22px;background:#fff}
+</style></head><body>
+<div id="uBar"><span id="uMm" class="on">mm</span><button id="uSw" type="button" role="switch" aria-checked="false" aria-label="Units: mm or inch"><i></i></button><span id="uIn">in</span></div>
+<main id="home"><div class="hero"><div class="logo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg></div><div><div class="ht">CNC Machining Toolkit</div><div class="hs">Checked calculators for the shop floor</div></div></div>
+<div class="hm"><button class="tile home" type="button" data-go="nose"><div class="ti"><svg viewBox="0 0 24 24"><path d="M4 20V11a7 7 0 0 1 7-7h9"/><circle cx="17" cy="17" r="3"/></svg></div><div class="tt"><b>Nose R calc</b><span>Radii, chamfers, tapers and undercuts as tip-compensated G-code, for O/D and I/D.</span></div></button>
+<button class="tile home" type="button" data-go="pb"><div class="ti"><svg viewBox="0 0 24 24"><path d="M3 19h4v-4h5v-5h5V6h4"/></svg></div><div class="tt"><b>Profile builder</b><span>Chain turns, faces, tapers and undercuts into one continuous profile.</span></div></button>
+<button class="tile home" type="button" data-go="thr"><div class="ti"><svg viewBox="0 0 24 24"><path d="M7 3h10v4H7zM9 7v14M15 7v14M9 11l6-2M9 15l6-2M9 19l6-2"/></svg></div><div class="tt"><b>Thread calculator</b><span>Metric, UN, BSP, NPT, BSPT, ACME and Tr threads with limits and G76, G92 or G32 code.</span></div></button>
+<button class="tile home" type="button" data-go="tmill"><div class="ti"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 6h8M8 10h8M8 14h8M8 18h8"/></svg></div><div class="tt"><b>Thread mill</b><span>Cutter path, feeds and helical turns for internal and external thread milling.</span></div></button><button class="tile home" type="button" data-go="hx"><div class="ti"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg></div><div class="tt"><b>Hex milling</b><span>External hexagon on round bar: across corners, passes and flat positions.</span></div></button><button class="tile home" type="button" data-go="drill"><div class="ti"><svg viewBox="0 0 24 24"><path d="M8 3h8v9l-4 9-4-9z"/></svg></div><div class="tt"><b>Drill point</b><span>Point length from the drill diameter and the point angle.</span></div></button><button class="tile home" type="button" data-go="sf"><div class="ti"><svg viewBox="0 0 24 24"><path d="M3 15c3-8 5 8 9 0s6 8 9-1"/></svg></div><div class="tt"><b>Surface finish</b><span>Theoretical Rt and Ra for turning and milling from nose radius and feed.</span></div></button><button class="tile home" type="button" data-go="tap"><div class="ti"><svg viewBox="0 0 24 24"><path d="M12 3v10M9 13h6l-1 8h-4zM9 7h6"/></svg></div><div class="tt"><b>Tap drill chart</b><span>Cut tap, formed tap and wire insert drill sizes for metric, UN, BSP, NPT, ACME and Tr threads.</span></div></button>
+<button class="tile home" type="button" data-go="spd"><div class="ti"><svg viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0M12 18l4-6"/></svg></div><div class="tt"><b>Speeds &amp; feeds</b><span>RPM and feed rate from diameter, surface speed and feed, with G96/G97 code.</span></div></button>
+<button class="tile home" type="button" data-go="mat"><div class="ti"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h16M4 20h10"/></svg></div><div class="tt"><b>Materials</b><span>Equivalent grades, composition and hardness for common machining materials.</span></div></button><div class="tile home soon"><div class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></div><div class="tt"><b>More tools</b><span>Further machining calculators are on the way.</span></div></div></div></main>
+<main id="nose" class="hide">
+<h1><button id="bk" type="button" style="padding:2px 10px;margin-right:8px;font-size:14px">‹ Toolkit</button><span id="ttl">Nose R calc</span></h1>
+<div class="card"><div class="row"><button class="tg on" id="sOD" type="button">O/D · outside</button><button class="tg" id="sID" type="button">I/D · bore</button></div>
+<div class="ft" id="ft" style="margin-top:8px"></div><div class="row" id="rmBox" style="margin-top:8px"><button class="tg on" id="rmC" type="button">Corner radius</button><button class="tg" id="rmP" type="button">Between two points</button></div><div class="cn" id="cnBox"></div></div>
+<div class="card">
+<div id="pBld" class="hide"><div class="row" style="margin-bottom:8px"><label>Start Ø<input id="bsx" type="number" step="any" value="0"></label><button type="button" id="ub">Undo</button></div>
+<div class="row" style="margin-bottom:8px"><span class="s" style="margin:0">Quick start:</span><button type="button" id="qFc">Front chamfer</button><button type="button" id="qSh">Shoulder + radius</button></div>
+<details open style="margin:0 0 8px"><summary class="s" style="cursor:pointer;margin:0">Suggested profiles (tap to load)</summary><div id="sugList" class="sug" style="margin-top:8px"></div></details>
+<div id="bl"></div>
+<div class="row"><button type="button" id="aT">+ Turn</button><button type="button" id="aF">+ Face</button><button type="button" id="aP">+ Taper</button><button type="button" id="aU">+ Undercut</button></div>
+<details style="margin-top:8px"><summary class="s" style="cursor:pointer">Save / load profiles</summary><div class="row" style="margin-top:6px"><input id="pn" placeholder="Profile name" style="flex:1;min-width:120px"><button type="button" id="ps">Save</button></div><div class="row" style="margin-top:6px"><select id="pl" style="flex:1"></select><button type="button" id="pld">Load</button><button type="button" id="pdl">Delete</button></div></details>
+<p class="s" style="margin:8px 0">Z0 = front of the bar and every cut goes toward the chuck (−Z). Tap a step to edit it; the line under it shows where it ends. Pick a corner between steps: Sharp (straight moves only), Nose R, Radius or Chamfer. Positions… lets you give Start/End Z instead of a length. For a bore, set a large Start Ø and step inward.</p></div>
+<div id="pRad"><div class="g3"><label class="f"><span>Corner X (dia)</span><input id="cx" type="number" step="any" value="20"></label><label class="f"><span>Corner Z</span><input id="cz" type="number" step="any" value="0"></label><label class="f"><span>Radius</span><input id="cr" type="number" step="any" value="1"></label></div></div>
+<div id="pArc"><div class="g2"><label class="f"><span>P1 X (dia)</span><input id="ax1" type="number" step="any" value="18"></label><label class="f"><span>P1 Z</span><input id="az1" type="number" step="any" value="0"></label></div><div class="g2"><label class="f"><span>P2 X (dia)</span><input id="ax2" type="number" step="any" value="20"></label><label class="f"><span>P2 Z</span><input id="az2" type="number" step="any" value="-1"></label></div><div class="g2"><label class="f"><span>Arc radius</span><input id="ar" type="number" step="any" value="1"></label><p class="s" style="align-self:end;margin:0">Outside = bulges out (convex). Inside = hollow (concave).</p></div></div>
+<div id="pPts"><div class="g3"><label class="f"><span>P1 X (dia) <button type="button" class="lk" data-l="x1">🔓</button></span><input id="x1" type="number" step="any"></label><label class="f"><span>P1 Z <button type="button" class="lk" data-l="z1">🔓</button></span><input id="z1" type="number" step="any"></label><label class="f"><span>P1 R</span><input id="c1" type="number" step="any" placeholder="sharp"></label></div>
+<div class="g3"><label class="f"><span>P2 X (dia) <button type="button" class="lk" data-l="x2">🔓</button></span><input id="x2" type="number" step="any"></label><label class="f"><span>P2 Z <button type="button" class="lk" data-l="z2">🔓</button></span><input id="z2" type="number" step="any"></label><label class="f"><span>P2 R</span><input id="c2" type="number" step="any" placeholder="sharp"></label></div>
+<div class="g3"><label class="f"><span>Angle ° (from Z) <button type="button" class="lk" data-l="an">🔓</button></span><input id="an" type="number" step="any"></label></div><p class="s" id="hint" style="margin:0 0 8px"></p><button type="button" id="lnk" class="tg" style="width:auto;flex:0 0 auto;padding:6px 12px;margin:0 0 8px">Link fields: off</button></div>
+<div class="row"><label>Nose R<input id="tip" type="number" step="any" value="0.4"></label><label>Decimals<input id="dec" type="number" step="1" min="0" max="5" value="3"></label><button id="clr" type="button">CLEAR</button><button id="slv" type="button" class="pri">SOLVE</button></div>
+<div class="row" style="margin-top:8px"><label><input id="nc" type="checkbox" style="width:auto">Nose-centre reference</label><label><input id="fz" type="checkbox" style="width:auto">Flip Z</label><label><input id="nn" type="checkbox" style="width:auto">N-numbers</label></div>
+</div>
+<button class="pri" id="en" type="button" style="width:100%;font-size:16px;padding:12px;margin-bottom:10px">ENTER</button>
+<p id="err"></p>
+<div class="card"><svg id="sv" preserveAspectRatio="xMidYMid meet"></svg>
+<p class="s"><span style="color:var(--prof)">━</span> finished profile &nbsp; <span style="color:var(--acc)">━</span> programmed path (arrows = travel direction), circle = nose at start · +X up, +Z right as in the code</p></div>
+<div class="card"><pre id="out"></pre><button class="pri" id="cp" type="button">Copy G-code</button>
+<p class="s">X is diameter. The tool always cuts toward the chuck (−Z): O/D uses a tool above the work (TR) and I/D a tool inside the bore (BR). Pre-compensated path, no G41/G42, coordinates for the imaginary tip, so straight face and cylinder moves read the same as the drawing. Tick “Nose-centre reference” if your offset is at the nose centre. No lead-in or lead-out. G02 = clockwise as drawn in the preview; “Flip Z” negates Z and swaps G02/G03. R blank = sharp corner with straight moves only; 0 = round it with the nose radius. Simulate first. Settings are remembered on this device.</p></div>
+</main>
+<main id="thr" class="hide">
+<h1><button id="bk2" type="button" style="padding:2px 10px;margin-right:8px;font-size:14px">‹ Back</button><span id="thTtl">Thread calculator</span></h1>
+<div id="thS1"><div class="card"><b style="font-size:16px">What thread are you making?</b><div class="hm" id="famList" style="margin-top:10px"></div></div></div>
+<div id="thS2" class="hide"><div class="card"><b id="s1t" style="font-size:16px"></b><p class="s" style="margin:4px 0 8px">Which size?</p><div id="szList" class="chips"></div>
+<div id="szCustom" class="hide"><div class="g3"><label class="f"><span>Major Ø</span><input id="cdia" type="number" step="any" placeholder="14"></label><label class="f"><span>Pitch</span><input id="cpit" type="number" step="any" placeholder="1.25"></label><label class="f"><span>Thread angle °</span><input id="cang" type="number" step="any" value="60"></label></div><button id="cuse" class="pri" type="button" style="width:100%">Use</button>
+<p id="cerr" style="color:var(--err);font-size:13px;margin:6px 0 0"></p></div></div></div>
+<div id="thS3" class="hide"><div class="card"><b id="s2t" style="font-size:16px"></b><p class="s" style="margin:4px 0 10px">Internal or external?</p>
+<div class="hm"><button class="tile" type="button" id="sExt"></button><button class="tile" type="button" id="sInt"></button></div></div></div>
+<div id="thS4" class="hide">
+<div class="card"><b id="s3t" style="font-size:16px"></b><div class="row" style="margin-top:8px"><button class="tg on" id="cy76" type="button">G76</button><button class="tg" id="cy92" type="button">G92</button><button class="tg" id="cy32" type="button">G32</button></div>
+<div class="g2" style="margin-top:8px"><label class="f"><span>Tolerance class</span><select id="tcl"></select></label><label class="f"><span>Passes</span><input id="tn" type="number" step="1" placeholder="auto"></label></div>
+<div class="g2"><label class="f"><span>Start Z</span><input id="tz1" type="number" step="any" value="0"></label><label class="f"><span>End Z</span><input id="tz2" type="number" step="any" value="-15"></label></div>
+<div class="g3"><label class="f"><span>Spring passes</span><input id="tm" type="number" step="1" value="1"></label><label class="f"><span>Lead-out (mm)</span><input id="tr" type="number" step="any"></label><label class="f"><span>Lead-in angle</span><input id="ta" type="number" step="1" value="60"></label></div>
+<p class="s" id="trh" style="margin:-2px 0 8px"></p>
+<div class="g2"><label class="f"><span>Finish allowance (R)</span><input id="tf" type="number" step="any" value="0.05"></label><label class="f" style="flex-direction:row;align-items:center;gap:6px;align-self:end;padding-bottom:10px"><input id="tfz" type="checkbox" style="width:auto">Flip Z</label></div></div>
+<button class="pri" id="ten" type="button" style="width:100%;font-size:16px;padding:12px;margin-bottom:10px">ENTER</button>
+<p id="terr" style="color:var(--err);font-size:13px;margin:0 0 8px"></p>
+<div class="card"><pre id="tdim"></pre></div>
+<details class="card"><summary class="s" style="cursor:pointer;margin:0">Pass depths</summary><pre id="tpas" style="margin-top:8px"></pre></details>
+<div class="card"><pre id="tout"></pre><button class="pri" id="tcp" type="button">Copy G-code</button>
+<p class="s">Threading output: G76 multi-pass cycle, G92 one pass per line (pull-out set by your control), or G32 long-hand passes with a 45° pull-out. Spring passes, lead-out and lead-in angle are the first three pairs of digits in the P value of the first G76 line (the lead-out is typed in mm and converted, e.g. 1 mm on a 1.5 pitch = 07). Metric and UN threads are 60°, BSP (Whitworth) is 55°. X is diameter. The cycle starts 5 mm before the thread with X 0.5 mm per side clear of the major diameter (external) or the bore (internal). Limits come from the ISO 965-1 (metric), ASME B1.1 (UN) and ISO 228-1 (BSP) data, so they can differ from printed tables by a few microns. NPT (60°) and BSPT (55°) are 1:16 on diameter, basic profile only: Start Z is the part end face (small end for external, mouth for internal) and the pitch Ø there is the gauge value (NPT E0 or E1, BSPT at its gauge length). G76 and G92 get the taper R (start radius minus end radius, negative when the Ø grows toward the chuck) and G32 gets X and Z on every line. Turn the blank to the 1:16 taper first. ACME (29°, general purpose) and Tr (30°, ISO 2904) are basic profile with the clearance per side shown in the dimension box, and the lead-in angle defaults to 29 or 30. Simulate first.</p></div></div>
+</main>
+<main id="tmill" class="hide">
+<h1><button id="bk3" type="button" style="padding:2px 10px;margin-right:8px;font-size:14px">‹ Toolkit</button>Thread mill</h1>
+<div class="card"><div class="row"><button class="tg on" id="mInt" type="button">Internal</button><button class="tg" id="mExt" type="button">External</button></div>
+<div class="g2" style="margin-top:10px"><label class="f"><span>Major Ø</span><input id="mD" type="number" step="any" value="12"></label><label class="f"><span>Pitch</span><input id="mP" type="number" step="any" value="1.75"></label></div>
+<div class="g2"><label class="f"><span>Thread length</span><input id="mL" type="number" step="any" value="15"></label><label class="f"><span>Thread angle °</span><input id="mA" type="number" step="any" value="60"></label></div>
+<div class="g2"><label class="f"><span>Cutter Ø (over the teeth)</span><input id="mC" type="number" step="any" value="9"></label><label class="f"><span>Teeth</span><input id="mZ" type="number" step="1" value="3"></label></div>
+<div class="g3"><label class="f"><span id="mVl">Surface speed (m/min)</span><input id="mV" type="number" step="any" value="80"></label><label class="f"><span>Chip load per tooth</span><input id="mFz" type="number" step="any" value="0.04"></label><label class="f"><span>Spindle rpm</span><input id="mS" type="number" step="any" placeholder="auto"></label></div></div>
+<p id="mErr" style="color:var(--err);font-size:13px;margin:0 0 8px"></p>
+<div class="card"><pre id="mRes"></pre></div>
+<div class="card"><b>Macro program</b><p class="s" style="margin:6px 0 0">Not added yet. This page holds the inputs and results your macro will use.</p></div>
+</main>
+<main id="hx" class="hide">
+<h1><button id="bk4" type="button" style="padding:2px 10px;margin-right:8px;font-size:14px">‹ Toolkit</button>Hex milling</h1>
+<div class="card"><p class="s" style="margin:0 0 10px">External hexagon on a round bar (6 flats).</p>
+<div class="g2"><label class="f"><span>Across flats (AF)</span><input id="hA" type="number" step="any" value="10"></label><label class="f"><span>Bar Ø</span><input id="hB" type="number" step="any" value="12"></label></div>
+<div class="g2"><label class="f"><span>Hex length</span><input id="hL" type="number" step="any" value="8"></label><label class="f"><span>Cutter Ø</span><input id="hC" type="number" step="any" value="6"></label></div>
+<div class="g2"><label class="f"><span>Max radial cut per pass</span><input id="hE" type="number" step="any" value="1.5"></label></div></div>
+<p id="hErr" style="color:var(--err);font-size:13px;margin:0 0 8px"></p>
+<div class="card"><svg id="hxs" viewBox="-60 -60 120 120" style="width:100%;height:210px;display:block"></svg></div>
+<div class="card"><pre id="hRes"></pre></div>
+<div class="card"><b>Macro program</b><p class="s" style="margin:6px 0 0">Not added yet. This page holds the inputs and results your macro will use.</p></div>
+</main>
+<main id="drill" class="hide">
+<h1><button id="bk5" type="button" style="padding:2px 10px;margin-right:8px;font-size:14px">‹ Toolkit</button>Drill point</h1>
+<div class="card"><div class="g2"><label class="f"><span>Drill Ø</span><input id="dD" type="number" step="any" value="10"></label><label class="f"><span>Point angle ° (included)</span><input id="dA" type="number" step="any" value="118"></label></div>
+<div class="chips" id="dChips" style="margin-bottom:10px"><button type="button" data-a="90">90°</button><button type="button" data-a="118">118°</button><button type="button" data-a="120">120°</button><button type="button" data-a="135">135°</button><button type="button" data-a="140">140°</button></div>
+<div class="g2"><label class="f"><span>Full-diameter depth (optional)</span><input id="dDepth" type="number" step="any" placeholder="e.g. 20"></label><label class="f"><span>Known point length (optional)</span><input id="dL" type="number" step="any" placeholder="gives the angle"></label></div></div>
+<p id="dErr" style="color:var(--err);font-size:13px;margin:0 0 8px"></p>
+<div class="card"><svg id="dSv" viewBox="-60 -10 120 80" style="width:100%;height:150px;display:block"></svg></div>
+<div class="card"><pre id="dRes"></pre></div>
+</main>
+<main id="sf" class="hide">
+<h1><button id="bk6" type="button" style="padding:2px 10px;margin-right:8px;font-size:14px">‹ Toolkit</button>Surface finish</h1>
+<div class="card"><div class="row"><button class="tg on" id="sfT" type="button">Turning</button><button class="tg" id="sfM" type="button">Milling</button></div>
+<div id="sfTurn" style="margin-top:10px"><div class="row" id="sfTm"><button class="tg on" type="button" data-tm="fin">Find the finish</button><button class="tg" type="button" data-tm="feed">Find the feed</button></div>
+<p class="s" id="sfTh" style="margin:8px 0 10px">Enter the nose radius and the feed you are running. It gives the finish you should get.</p>
+<div class="g2"><label class="f"><span>Tool nose radius</span><input id="sfR" type="number" step="any" value="0.4"></label><label class="f" id="sfFw"><span>Feed per rev</span><input id="sfF" type="number" step="any" value="0.1"></label><label class="f hide" id="sfRw"><span id="sfRal">Finish you want, Ra in µm</span><input id="sfRa" type="number" step="any" value="0.8"></label></div>
+<div class="chips" id="sfChips"><button type="button" data-r="0.2">0.2</button><button type="button" data-r="0.4">0.4</button><button type="button" data-r="0.8">0.8</button><button type="button" data-r="1.2">1.2</button><button type="button" data-r="1.6">1.6</button></div></div>
+<div id="sfMill" class="hide" style="margin-top:10px"><div class="row" id="sfMode"><button class="tg on" type="button" data-m="side">Side milling</button><button class="tg" type="button" data-m="face">Face mill</button><button class="tg" type="button" data-m="ball">Ball nose</button></div>
+<div class="row" id="sfMm" style="margin-top:10px"><button class="tg on" type="button" data-mm="fin">Find the finish</button><button class="tg" type="button" data-mm="feed">Find the feed</button></div>
+<p class="s" id="sfMh" style="margin:8px 0 0">Enter the cutter and the feed per tooth you are running. It gives the finish you should get.</p>
+<div class="g2" style="margin-top:10px"><label class="f"><span id="sfLbl">Cutter Ø</span><input id="sfD" type="number" step="any" value="10"></label><label class="f"><span>Teeth</span><input id="sfZ" type="number" step="1" value="4"></label></div>
+<div class="g2"><label class="f" id="sfFzw"><span>Feed per tooth</span><input id="sfFz" type="number" step="any" value="0.05"></label><label class="f hide" id="sfSw"><span>Stepover (ball nose)</span><input id="sfS" type="number" step="any" value="0.3"></label></div>
+<label class="f hide" id="sfRa2w"><span id="sfRa2l">Finish you want, Ra in µm</span><input id="sfRa2" type="number" step="any" value="1.6"></label></div></div>
+<p id="sfErr" style="color:var(--err);font-size:13px;margin:0 0 8px"></p>
+<div class="card"><pre id="sfRes"></pre></div>
+</main>
+<main id="tap" class="hide">
+<h1><button id="bk9" type="button" style="padding:2px 10px;margin-right:8px;font-size:14px">‹ Toolkit</button>Tap drill chart</h1>
+<div class="card"><div class="chips" id="tpCh"></div><input id="tpQ" type="search" placeholder="Filter size, e.g. M8 or 1/4" style="margin-top:8px"></div>
+<div class="card hide" id="tcBox"><div class="chips" id="tcM"><button type="button" class="tg on" data-m="p">Pitch</button><button type="button" class="tg" data-m="t">TPI</button></div><div class="g2" style="margin-top:8px"><label class="f"><span id="tcDl">Major Ø (mm)</span><input id="tcD" type="number" step="any" value="10"></label><label class="f"><span id="tcPl">Pitch (mm)</span><input id="tcP" type="number" step="any" value="1.5"></label></div><div class="g2" style="margin-top:8px"><label class="f"><span>Thread angle (°)</span><input id="tcA" type="number" step="any" value="60"></label><div class="chips" id="tcAc" style="align-items:flex-end"><button type="button" class="tg" data-a="60">60°</button><button type="button" class="tg" data-a="55">55°</button><button type="button" class="tg" data-a="30">30°</button><button type="button" class="tg" data-a="29">29°</button></div></div></div>
+<div class="card" style="overflow-x:auto"><table id="tpT"></table></div>
+<p class="s" id="tpN"></p>
+<p class="s">Top line: nearest standard drill (letter, number or fraction shown beside it for imperial). Second line: min–max hole. Cut tap: 80% to 65% thread. Form tap: 75% to 65%. Wire insert: ±0.05P about the nominal (STI / Heli-Coil style). Pipe, ACME and Tr ranges are approximate. Check the tap or insert maker's chart for critical work.</p>
+</main>
+<main id="spd" class="hide">
+<h1><button id="bk8" type="button" style="padding:2px 10px;margin-right:8px;font-size:14px">‹ Toolkit</button>Speeds &amp; feeds</h1>
+<div class="card"><div class="row" id="spM" style="margin-top:8px"><button class="tg on" type="button" data-m="turn">Turning / drilling</button><button class="tg" type="button" data-m="mill">Milling</button></div>
+<div class="g2" style="margin-top:10px"><label class="f"><span id="spDl">Diameter (mm)</span><input id="spD" type="number" step="any" value="20"></label><label class="f"><span id="spVl">Surface speed (m/min)</span><input id="spV" type="number" step="any" value="120"></label></div>
+<div class="g2"><label class="f"><span id="spFl">Feed per rev (mm)</span><input id="spF" type="number" step="any" value="0.1"></label><label class="f hide" id="spZw"><span>Teeth (flutes)</span><input id="spZ" type="number" step="1" value="4"></label></div>
+<label class="f"><span>Max spindle RPM (optional)</span><input id="spX" type="number" step="any" placeholder="e.g. 8000"></label></div>
+<p id="spErr" style="color:var(--err);font-size:13px;margin:0 0 8px"></p>
+<div class="card"><pre id="spRes"></pre></div>
+</main>
+<main id="mat" class="hide">
+<h1><button id="bk7" type="button" style="padding:2px 10px;margin-right:8px;font-size:14px">‹ Toolkit</button>Materials</h1>
+<div class="card"><input id="matQ" type="search" placeholder="Search or convert a grade: 316, 1.4401, N06625, EN24..."><div class="chips" id="matCh" style="margin-top:8px"></div></div>
+<div id="matList"></div>
+<p class="s">Typical values for the as-supplied condition unless stated. Exact composition and hardness depend on the standard, temper and batch, so check the mill cert. Equivalents are close, not identical. Hardness is a typical range across common conditions (annealed to hardened or aged); actual values depend on temper and heat treatment. Cards with a Sources line were checked against the linked datasheets.</p>
+</main>
+<script>
+let UNIT='mm';
+const $=i=>document.getElementById(i),v=i=>{const x=parseFloat($(i).value);return isNaN(x)?null:x},put=(i,x)=>{$(i).value=+x.toFixed(4)},pc=i=>{const x=v(i);return x===null?null:Math.max(0,x)};
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],mul=(a,k)=>[a[0]*k,a[1]*k],len=a=>Math.hypot(a[0],a[1]),unit=a=>mul(a,1/len(a)),Lf=u=>[-u[1],u[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+const FT=[['radius','Radius','M3 28H10Q30 28 30 8V3'],['chamfer','Chamfer','M3 28H10L32 18V3'],['taper','Taper','M3 8H12L26 22H37'],['undercut','Undercut','M3 24H12L26 10H37']];
+const CO='M32 30V12H4',CI='M36 24H14V4';
+const ico=(d,fl)=>'<svg viewBox="0 0 40 32"><g'+(fl?' transform="translate(0,32) scale(1,-1)"':'')+'><path d="'+d+'" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></g></svg>';
+let SIDE='od',FEAT='chamfer',CORNER='out',gen=false,loaded=false,pDirty=false,LOCK=[],LINK=false,RM='corner',TOOL='nose',ST=[],bdDirty=false;
+$('ft').innerHTML=FT.map(f=>'<button type="button" class="ib" data-f="'+f[0]+'">'+ico(f[2],false)+'<span class="cap">'+f[1]+'</span></button>').join('');
+const HINT={chamfer:'Edit a point and the angle updates; edit the angle and P2 follows. The padlock stops one box (angle plus one X or Z) from being changed automatically.',taper:'The opposite of an undercut: cuts toward the chuck with P2 Z more negative than P1 Z, and the diameter growing on O/D (shrinking on I/D). Edit a point and the angle updates; edit the angle and P2 follows. The padlock stops one box (angle plus one X or Z) from being changed automatically.',undercut:'Cuts toward the chuck: P2 Z more negative than P1 Z, with P2 X smaller than P1 X on O/D and bigger on I/D. Edit a point and the angle updates; edit the angle and P2 follows. The padlock stops one box (one at a time) from being changed automatically.'};
+function dia(){
+  const un=FEAT==='undercut',fl=SIDE==='id',yy=y=>fl?32-y:y,hi=yy(8),lo=yy(24),yl=un?lo:hi,yr=un?hi:lo,tl=y=>y<16?y+9:y-4;
+  return '<div class="ib on" style="grid-column:1/-1;cursor:default"><svg viewBox="0 0 90 32" style="max-height:60px"><path d="M4 '+yl+'H30L56 '+yr+'H86" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="56" cy="'+yr+'" r="2.5" fill="#ef4444"/><circle cx="30" cy="'+yl+'" r="2.5" fill="#ef4444"/><text x="62" y="'+tl(yr)+'" font-size="7" fill="currentColor">P1</text><text x="14" y="'+tl(yl)+'" font-size="7" fill="currentColor">P2</text></svg><span class="cap">'+(un?'Undercut':'Taper')+' on '+(fl?'I/D':'O/D')+': P1 to P2, cutting toward the chuck (left)</span></div>';
+}
+function paint(){
+  $('sOD').classList.toggle('on',SIDE==='od');$('sID').classList.toggle('on',SIDE==='id');
+  $('ft').innerHTML=FT.map(f=>'<button type="button" class="ib" data-f="'+f[0]+'">'+ico(f[2],SIDE==='id')+'<span class="cap">'+f[1]+'</span></button>').join('');document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===FEAT));
+  const h=(i,x)=>$(i).classList.toggle('hide',x),rd=FEAT==='radius';
+  h('cnBox',false);h('rmBox',!rd);h('pRad',!(rd&&RM==='corner'));h('pArc',!(rd&&RM==='pts'));$('rmC').classList.toggle('on',RM==='corner');$('rmP').classList.toggle('on',RM==='pts');const pb=TOOL==='pb';h('ft',pb);h('cnBox',pb);h('rmBox',pb||!rd);h('pRad',pb||!(rd&&RM==='corner'));h('pArc',pb||!(rd&&RM==='pts'));h('pPts',pb||rd);h('slv',pb||rd);h('pBld',!pb);$('hint').textContent=(HINT[FEAT]||'')+(FEAT==='radius'?'':' Leave one box empty and press SOLVE to work it out.');document.querySelectorAll('.lk').forEach(b=>{const on=LOCK.includes(b.dataset.l);b.textContent=on?'🔒':'🔓';$(b.dataset.l).classList.toggle('locked',on);});
+  $('cnBox').innerHTML=(FEAT==='taper'||FEAT==='undercut')?dia():[['out','Outside corner',CO],['in','Inside corner',CI]].map(([k,t,d])=>'<button type="button" class="ib'+(CORNER===k?' on':'')+'" data-c="'+k+'">'+ico(d,SIDE==='id')+'<span class="cap">'+t+'</span></button>').join('');
+}
+function fill(){
+  if(!pDirty&&FEAT!=='radius'){
+    const q1=SIDE==='od'?1:-1,out=CORNER==='out',a=.5,b=.5;
+    const p=FEAT==='chamfer'?(out?[20-q1*2*b,0,20,-a]:[20,a,20+q1*2*b,0]):((FEAT==='undercut'?-q1:q1)<0?[20,-10,16,-12]:[16,-10,20,-12]);
+    put('x1',p[0]);put('z1',p[1]);put('x2',p[2]);put('z2',p[3]);
+  }
+  if(FEAT!=='radius'&&!LOCK.includes('an')&&(LINK||!pDirty))solve('x1');
+}
+function solve(src){
+  if(FEAT==='radius')return;
+  const g={x1:v('x1'),z1:v('z1'),x2:v('x2'),z2:v('z2')},q1=SIDE==='od'?1:-1,dx=FEAT==='undercut'?-q1:q1,fixed=LOCK.includes('an'),th=v('an');
+  if(Object.values(g).some(x=>x===null))return;
+  let T;if(src==='an')T=['x2','z2','x1','z1'].find(k=>!LOCK.includes(k));else if(!fixed)T='an';else T=(src[0]==='x'?['z2','z1']:['x2','x1']).find(k=>!LOCK.includes(k)&&k!==src);
+  const adx=Math.abs(g.x2-g.x1),adz=Math.abs(g.z2-g.z1),t=th>0&&th<90?Math.tan(th*Math.PI/180):null;
+  if(T==='an'){if(adz>0)put('an',Math.atan(adx/2/adz)*180/Math.PI)}
+  else if(T&&t){if(T==='x2')put('x2',g.x1+dx*2*t*adz);else if(T==='x1')put('x1',g.x2-dx*2*t*adz);else if(T==='z2')put('z2',g.z1-adx/(2*t));else put('z1',g.z2+adx/(2*t))}
+  
+}
+function solveMissing(){
+  if(FEAT==='radius')return;
+  const ids=['x1','z1','x2','z2','an'],miss=ids.filter(i=>v(i)===null);
+  let msg='';
+  if(miss.length===0)msg='Every box is filled. Clear the one you want worked out, then press SOLVE.';
+  else if(miss.length>1)msg='Fill in all but one of the boxes ('+ids.map(i=>i==='an'?'angle':i.toUpperCase()).join(', ')+'), then press SOLVE.';
+  else{
+    const m=miss[0],g={x1:v('x1'),z1:v('z1'),x2:v('x2'),z2:v('z2')},th=v('an'),dx=(FEAT==='undercut'?-1:1)*(SIDE==='od'?1:-1);
+    if(m!=='an'&&!(th>0&&th<90))msg='The angle must be between 0 and 90°.';
+    else{
+      const t=m==='an'?0:Math.tan(th*Math.PI/180),adx=Math.abs(g.x2-g.x1),adz=Math.abs(g.z2-g.z1);
+      if(m==='an'){if(adz>0)put('an',Math.atan(adx/2/adz)*180/Math.PI);else msg='P1 and P2 have the same Z, so there is no angle.'}
+      else if(m==='x2')put('x2',g.x1+dx*2*t*adz);
+      else if(m==='x1')put('x1',g.x2-dx*2*t*adz);
+      else if(m==='z2')put('z2',g.z1-adx/(2*t));
+      else put('z1',g.z2+adx/(2*t));
+      pDirty=true;
+    }
+  }
+  run();if(msg)$('err').textContent=msg;
+}
+function corner(V,ua,ub,R,d,s){
+  const th=Math.atan2(ua[0]*ub[1]-ua[1]*ub[0],dot(ua,ub)),sg=th>0?1:-1,na=mul(Lf(ua),s*d),nb=mul(Lf(ub),s*d);if(R===0&&d>0&&sg===s&&Math.abs(th)>=1e-6)R=d;
+  if(Math.abs(th)<1e-6)return{t:0,pIn:add(V,na),pOut:add(V,na),prof:[V]};
+  if(R>1e-9){
+    const t=R*Math.tan(Math.abs(th)/2),T1=sub(V,mul(ua,t)),T2=add(V,mul(ub,t)),inside=sg===s,ro=inside?R-d:R+d,prof=[T1,{A:T2,R,ccw:th>0}];
+    if(inside&&ro<-1e-9)throw new Error('Radius '+R+' is smaller than the nose radius '+d+'. Use at least '+d+'.');
+    if(inside&&ro<=1e-9){const C=add(T1,mul(Lf(ua),sg*R));return{t,pIn:C,pOut:C,prof}}
+    return{t,pIn:add(T1,na),pOut:add(T2,nb),arc:{R:ro,ccw:th>0},prof};
+  }
+  if(R===0&&d>0)return{t:0,pIn:add(V,na),pOut:add(V,nb),arc:{R:d,ccw:th>0},prof:[V]};
+  const k=1+dot(ua,ub);
+  if(d>0&&k>1e-6){const p=add(V,mul(add(Lf(ua),Lf(ub)),s*d/k));return{t:0,pIn:p,pOut:p,prof:[V]}}
+  if(d>0)return{t:0,pIn:add(V,na),pOut:add(V,nb),arc:{R:d,ccw:th>0},prof:[V]};
+  return{t:0,pIn:V,pOut:V,prof:[V]};
+}
+function run(go){
+  gen=false;paint();$('err').textContent='';
+  if(loaded)try{localStorage.setItem('noseRcalc2',JSON.stringify({tip:$('tip').value,dec:$('dec').value,nc:$('nc').checked,fz:$('fz').checked,SIDE,FEAT,CORNER}))}catch(e){}
+  try{
+    HDR=[];if(TOOL==='pb')return runB(go);
+    const stop=m=>{$('out').textContent='';$('sv').innerHTML='';$('err').textContent=m};
+    const d=Math.max(0,v('tip')||0),dec=Math.max(0,Math.min(5,Math.round(v('dec')||0))),FLIP=$('fz').checked,nc=$('nc').checked;
+    const q=SIDE==='od'?[1,1]:[1,-1],s=SIDE==='od'?-1:1,fd=[0,q[1]],cd=[-1,0],rv=w=>w===null?-1:w,R1=pc('c1'),R2=pc('c2');
+    let vs,P1,P2,u1=null,labs=true,pre=null;
+    if(FEAT==='radius'&&RM==='pts'){
+      const[a1,b1,a2,b2]=['ax1','az1','ax2','az2'].map(v),R=pc('ar');
+      if([a1,b1,a2,b2].includes(null))return stop('Enter X and Z for P1 and P2.');
+      if(!(R>0))return stop('Enter the arc radius.');
+      if(b2>=b1)return stop('The tool cuts toward the chuck: P2 Z must be more negative than P1 Z.');
+      P1=[b1,a1/2];P2=[b2,a2/2];
+      const cv=sub(P2,P1),c=len(cv);
+      if(c>2*R+1e-9)return stop('Radius too small: P1 and P2 are '+c.toFixed(3)+' apart, so the radius must be at least '+(c/2).toFixed(3)+'.');
+      const u=unit(cv),nT=mul(Lf(u),s),h=Math.sqrt(Math.max(R*R-c*c/4,0)),out=CORNER==='out',M=mul(add(P1,P2),.5),C=add(M,mul(nT,out?-h:h)),ccw=(P1[0]-C[0])*(P2[1]-C[1])-(P1[1]-C[1])*(P2[0]-C[0])>0,ro=out?R+d:R-d;
+      if(ro<-1e-9)return stop('Radius '+R+' is smaller than the nose radius '+d+'. Use at least '+d+'.');
+      const pt0=ro<=1e-9,uA=out?fd:cd,uB=out?cd:fd,lc=(Q,w0,ref)=>{const w=sub(Q,C),b=dot(w,w0),dd=b*b-(dot(w,w)-ro*ro);if(dd<-1e-9)return null;const sq=Math.sqrt(Math.max(dd,0)),p1=add(Q,mul(w0,-b+sq)),p2=add(Q,mul(w0,-b-sq));return len(sub(p1,ref))<=len(sub(p2,ref))?p1:p2};
+      const pa=pt0?C:lc(add(P1,mul(Lf(uA),s*d)),uA,add(C,mul(unit(sub(P1,C)),ro))),pb=pt0?C:lc(add(P2,mul(Lf(uB),s*d)),uB,add(C,mul(unit(sub(P2,C)),ro)));
+      if(!pa||!pb)return stop('The arc doesn\u2019t reach the face and cylinder lines through P1 and P2. Check the radius and the points.');
+      pre=[{t:0,pIn:pa,pOut:pb,arc:pt0?undefined:{R:ro,ccw},prof:[P1,{A:P2,R,ccw}]}];
+      const L0=Math.max(R,1);vs=[{V:sub(P1,mul(uA,L0))},{V:add(P2,mul(uB,L0))}];
+    }else if(FEAT==='radius'){
+      const Xc=v('cx'),Zc=v('cz'),R=pc('cr');
+      if(Xc===null||Zc===null)return stop('Enter the corner X and Z.');
+      if(!(R>0))return stop('Enter a radius bigger than 0.');
+      const out=CORNER==='out',u0=out?fd:cd,u2=out?cd:fd,V=[Zc,Xc/2],st=2.5*R+1;
+      vs=[{V:sub(V,mul(u0,st)),R:-1},{V,R},{V:add(V,mul(u2,st)),R:-1}];P1=V;P2=V;labs=false;
+    }else{
+      const[x1,z1,x2,z2]=['x1','z1','x2','z2'].map(v);
+      if([x1,z1,x2,z2].includes(null))return stop('Enter X and Z for P1 and P2.');
+      if(z2>=z1)return stop('The tool cuts toward the chuck: P2 Z must be more negative than P1 Z.');
+      const dxs=FEAT==='undercut'?-q[1]:q[1];
+      if((x2-x1)*dxs<=0)return stop('For a '+FEAT+' on '+(SIDE==='od'?'O/D':'I/D')+', P2 X must be '+(dxs>0?'bigger':'smaller')+' than P1 X.');
+      const out=CORNER==='out',tn=FEAT!=='chamfer',u0=tn?cd:(out?fd:cd),u2=tn?cd:(out?cd:fd);
+      P1=[z1,x1/2];P2=[z2,x2/2];u1=unit(sub(P2,P1));
+      const st=2.5*Math.max(R1||0,R2||0,d)+Math.max(1,len(sub(P2,P1))*.3);
+      vs=[{V:sub(P1,mul(u0,st)),R:-1},{V:P1,R:rv(R1)},{V:P2,R:rv(R2)},{V:add(P2,mul(u2,st)),R:-1}];
+    }
+    emit(vs,s,d,dec,go,P1,P2,FLIP,q,nc,u1,labs,pre)}catch(e){$('err').textContent=e.message;$('out').textContent='';$('sv').innerHTML=''}}
+function emit(vs,s,d,dec,go,P1,P2,FLIP,q,nc,u1,labs,pre,full){try{
+    const cs=pre||[];
+    for(let i=1;i<vs.length-1;i++)cs.push(corner(vs[i].V,unit(sub(vs[i].V,vs[i-1].V)),unit(sub(vs[i+1].V,vs[i].V)),vs[i].R,d,s));
+    for(let i=0;i<cs.length-1;i++)if(cs[i].t+cs[i+1].t>len(sub(vs[i+2].V,vs[i+1].V))+1e-9)throw new Error('The end radii are too big for the length of the feature.');
+    const tp=[{k:'M',p:full?(()=>{const u=unit(sub(vs[1].V,vs[0].V));return add(add(vs[0].V,mul(Lf(u),s*d)),mul(u,(vs[0].V[1]>1e-9?1:0)*dot(q,u)*d))})():cs[0].pIn}];
+    const L_=p=>{const n=tp.length,l=tp[n-1].p;if(len(sub(p,l))<=1e-7)return;if(n>1&&tp[n-1].k==='L'){const a=tp[n-2].p,u=sub(l,a),w=sub(p,l);if(Math.abs(u[0]*w[1]-u[1]*w[0])<1e-9*len(u)*len(w)+1e-12&&dot(u,w)>0){tp[n-1].p=p;return}}tp.push({k:'L',p})};
+    cs.forEach((c,i)=>{if(i||full)L_(c.pIn);if(c.arc)tp.push({k:'A',p:c.pOut,R:c.arc.R,ccw:c.arc.ccw});else L_(c.pOut)});if(full){const n=vs.length,u=unit(sub(vs[n-1].V,vs[n-2].V));L_(add(add(vs[n-1].V,mul(Lf(u),s*d)),mul(u,dot(q,u)*d)))}
+    const prof=[{k:'M',p:vs[0].V}];
+    cs.forEach(c=>c.prof.forEach(it=>prof.push(Array.isArray(it)?{k:'L',p:it}:{k:'A',p:it.A,R:it.R,ccw:it.ccw})));
+    prof.push({k:'L',p:vs[vs.length-1].V});
+    const sh=nc?[0,0]:[-q[0]*d,-q[1]*d];tp.forEach(m=>m.p=add(m.p,sh));
+    const f=n=>{const x=+n.toFixed(dec);return(x===0?0:x).toFixed(dec)},X=p=>'X'+f(p[1]*2),Z=p=>'Z'+f(FLIP?-p[0]:p[0]),S=tp[0].p;
+    const g=['(NOSE R'+d+(nc?' NOSE-CENTRE':' IMAGINARY-TIP')+' PATH'+(FLIP?', Z FLIPPED':'')+')','G00 '+X(S)+' '+Z(S)];
+    for(const m of tp.slice(1))g.push(m.k==='L'?'G01 '+X(m.p)+' '+Z(m.p):(m.ccw!==FLIP?'G03':'G02')+' '+X(m.p)+' '+Z(m.p)+' R'+f(m.R));
+    if(HDR.length)g.splice(1,0,...HDR);g.unshift(UNIT==='in'?'G20':'G21');if($('nn').checked){let n=10;for(let i=0;i<g.length;i++){if(g[i][0]==='(')continue;g[i]='N'+n+' '+g[i];n+=10}}gen=go===true;$('out').textContent=gen?g.join('\n'):'Press ENTER to generate the code.';
+    if(u1){const k=dot(Lf(u1),q),ang=Math.atan(Math.abs(P2[1]-P1[1])/Math.abs(P2[0]-P1[0]))*180/Math.PI;
+      
+      }
+    const mx=z=>FLIP?-z:z;
+    const pd=a=>a.map(m=>m.k==='A'?'A'+m.R+' '+m.R+' 0 0 '+(m.ccw!==FLIP?0:1)+' '+mx(m.p[0])+' '+-m.p[1]:m.k+mx(m.p[0])+' '+-m.p[1]).join(' ');
+    const C=sub(S,sh),pts=[...prof,...tp].map(m=>m.p);pts.push([C[0]-d,C[1]-d],[C[0]+d,C[1]+d]);
+    const zz=pts.map(p=>mx(p[0])),rr=pts.map(p=>p[1]),x0=Math.min(...zz),xm=Math.max(...zz),y0=Math.min(...rr),ym=Math.max(...rr),pad=Math.max(xm-x0,ym-y0,1)*.15;
+    $('sv').setAttribute('viewBox',(x0-pad)+' '+-(ym+pad)+' '+(xm-x0+2*pad)+' '+(ym-y0+2*pad));
+    const hh=ym-y0+2*pad,lab=(t,P,O)=>{const u=unit(sub(P,O));return'<circle cx="'+mx(P[0])+'" cy="'+-P[1]+'" r="'+hh/90+'" fill="var(--fg)"/><text x="'+mx(P[0]+u[0]*hh/14)+'" y="'+-(P[1]+u[1]*hh/14)+'" font-size="'+hh/16+'" text-anchor="middle" dominant-baseline="central" fill="var(--fg)">'+t+'</text>'};
+    const asz=hh/30,ar=(a,b,R,ccw)=>{const c=len(sub(b,a));if(c<2.2*asz)return'';const u=unit(sub(b,a));let mid=mul(add(a,b),.5),tg=u;if(R){const hq=Math.sqrt(Math.max(R*R-c*c/4,0)),ce=add(mid,mul(Lf(u),ccw?hq:-hq)),w=sub(mid,ce),rd=len(w)>1e-9?unit(w):mul(Lf(u),ccw?-1:1);mid=add(ce,mul(rd,R));tg=ccw?Lf(rd):mul(Lf(rd),-1)}const n=Lf(tg),P=p=>mx(p[0])+','+-p[1],bs=sub(mid,mul(tg,asz*.6));return'<polygon points="'+P(add(mid,mul(tg,asz)))+' '+P(add(bs,mul(n,asz*.5)))+' '+P(sub(bs,mul(n,asz*.5)))+'" fill="var(--acc)"/>'};
+    const st='fill="none" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"';
+    $('sv').innerHTML='<path d="'+pd(prof)+'" stroke="var(--prof)" '+st+'/><path d="'+pd(tp)+'" stroke="var(--acc)" stroke-dasharray="5 3" '+st+'/><circle cx="'+mx(C[0])+'" cy="'+-C[1]+'" r="'+d+'" fill="var(--acc)" fill-opacity=".3"/>'+(labs?lab(labs===true?'P1':labs[0],P1,P2)+lab(labs===true?'P2':labs[1],P2,P1):'')+tp.slice(1).map((m,i)=>ar(tp[i].p,m.p,m.k==='A'?m.R:0,m.ccw)).join('');
+  }catch(e){$('err').textContent=e.message;$('out').textContent='';$('sv').innerHTML=''}
+}
+['x1','z1','x2','z2','an'].forEach(i=>$(i).addEventListener('input',()=>{pDirty=true;if(LINK)solve(i);run()}));
+$('lnk').onclick=()=>{LINK=!LINK;$('lnk').textContent='Link fields: '+(LINK?'on':'off');$('lnk').classList.toggle('on',LINK);if(LINK)solve('x1');run()};
+['cx','cz','cr','c1','c2','ax1','az1','ax2','az2','ar','tip','dec','nc','fz','nn'].forEach(i=>$(i).addEventListener('input',()=>run()));
+document.addEventListener('click',e=>{const b=e.target.closest('.lk');if(b){const k=b.dataset.l;if(LOCK.includes(k))LOCK=LOCK.filter(x=>x!==k);else LOCK=k==='an'?[...LOCK,k]:[...LOCK.filter(x=>x==='an'),k];run()}});
+$('sOD').onclick=()=>{SIDE='od';fill();rb();run()};$('sID').onclick=()=>{SIDE='id';fill();rb();run()};
+$('ft').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){FEAT=b.dataset.f;fill();run()}});
+$('cnBox').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){CORNER=b.dataset.c;fill();run()}});
+$('slv').onclick=()=>solveMissing();
+$('rmC').onclick=()=>{RM='corner';run()};$('rmP').onclick=()=>{RM='pts';run()};
+$('clr').onclick=()=>{['cx','cz','cr','ax1','az1','ax2','az2','ar','x1','z1','x2','z2','c1','c2'].forEach(i=>$(i).value='');$('an').value='';LOCK=[];pDirty=true;if(TOOL==='pb'){ST=[];bdDirty=true;renderSteps()}run()};
+$('cp').addEventListener('click',()=>{
+  if(!gen)return;
+  const t=$('out').textContent,b=$('cp'),ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy G-code',1200)};
+  const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()};
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
+});
+try{const s=JSON.parse(localStorage.getItem('noseRcalc2')||'{}');['tip','dec'].forEach(k=>{if(s[k]!==undefined)$(k).value=s[k]});if(s.nc!==undefined)$('nc').checked=!!s.nc;if(s.fz!==undefined)$('fz').checked=!!s.fz;if(s.SIDE==='od'||s.SIDE==='id')SIDE=s.SIDE;if(FT.some(f=>f[0]===s.FEAT))FEAT=s.FEAT;if(s.CORNER==='out'||s.CORNER==='in')CORNER=s.CORNER}catch(e){}
+$('en').onclick=()=>run(true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')run(true)});
+let HDR=[],OPEN=-1,POS=[],HIST=[];
+const nm={turn:'Turn',face:'Face',taper:'Taper',undercut:'Undercut'};
+const mkS=(t,o)=>Object.assign({t,a:'',b:'',sx:'',sz:'',ez:'',more:false,ck:'sharp',cv:''},o||{});
+const PRE={od:[0,[mkS('face',{a:20}),mkS('turn',{b:15}),mkS('face',{a:25}),mkS('turn',{b:10})]],id:[30,[mkS('face',{a:20}),mkS('turn',{b:15}),mkS('face',{a:16}),mkS('turn',{b:10})]]};
+function preset(){const[p,r]=PRE[SIDE];$('bsx').value=UNIT==='in'?+(p/25.4).toPrecision(4):p;ST=r.map(x=>Object.assign({},x));if(UNIT==='in')convST(1/25.4)}
+function convST(k){ST.forEach(s=>['a','b','sx','sz','ez','cv'].forEach(f=>{if(s[f]!==''&&isFinite(+s[f]))s[f]=''+(+(+s[f]*k).toPrecision(4))}))}
+function rb(){if(TOOL==='pb')renderSug();if(TOOL==='pb'&&!bdDirty){ST=[];OPEN=-1;renderSteps()}}
+const snap=()=>{const s=JSON.stringify({ST,b:$('bsx').value,S:SIDE});if(HIST[HIST.length-1]!==s){HIST.push(s);if(HIST.length>40)HIST.shift()}};
+function sumText(s){
+  const a=s.a!==''?'Ø'+s.a:'',b=s.b!==''?s.b:'';
+  if(s.t==='face')return 'Face to '+(a||'Ø?');
+  if(s.t==='turn')return 'Turn '+(s.ez!==''?'to Z'+s.ez:(b||'?'))+(a?' at '+a:'');
+  return nm[s.t]+' to '+(a||'Ø?')+(s.ez!==''?' at Z'+s.ez:(b?' over '+b:''));
+}
+function updSum(){
+  const el=$('bl');if(!el.querySelector)return;
+  ST.forEach((s,i)=>{const n=el.querySelector('[data-ps="'+i+'"]');if(n)n.textContent=POS[i]?'ends Ø'+(+POS[i][0].toFixed(3))+'  Z'+(+POS[i][1].toFixed(3)):''});
+}
+function renderSteps(){
+  if(!ST.length&&!bdDirty)preset();
+  const fld=(s,f,ph)=>'<input data-f="'+f+'" type="number" step="any" placeholder="'+ph+'" value="'+s[f]+'">';
+  $('bl').innerHTML=ST.map((s,i)=>{
+    const open=i===OPEN,last=i===ST.length-1;
+    let h='<div class="sbox" data-i="'+i+'"><div class="sc"><b>'+(i+1)+'</b><span class="sm" data-act="tog"><span>'+sumText(s)+'</span><small data-ps="'+i+'"></small></span><span class="act"><button type="button" data-act="up">↑</button><button type="button" data-act="dn">↓</button><button type="button" data-act="dup">⧉</button><button type="button" data-act="ins">＋</button><button type="button" data-act="del">✕</button></span></div>';
+    if(open){
+      h+='<div class="fr" style="--n:3"><select data-f="t">'+['turn','face','taper','undercut'].map(t=>'<option value="'+t+'"'+(s.t===t?' selected':'')+'>'+nm[t]+'</option>').join('')+'</select>'+(s.t==='face'?fld(s,'a','Ø to'):s.t==='turn'?fld(s,'a','Ø (optional)')+fld(s,'b','Length'):fld(s,'a','End Ø')+fld(s,'b','Length'))+'</div>';
+      if(s.t!=='face'){
+        h+='<div class="mrow"><button type="button" data-act="more">'+(s.more?'Hide positions':'Positions…')+'</button></div>';
+        if(s.more)h+=s.t==='turn'?'<div class="fr" style="--n:2">'+fld(s,'sz','Start Z')+fld(s,'ez','End Z')+'</div>':'<div class="fr" style="--n:3">'+fld(s,'sx','Start Ø')+fld(s,'sz','Start Z')+fld(s,'ez','End Z')+'</div>';
+      }
+    }
+    h+='</div>';
+    if(!last)h+='<div class="chip">Corner <select data-k="1" data-i="'+i+'">'+[['sharp','Sharp'],['nose','Nose R'],['radius','Radius'],['chamfer','Chamfer']].map(([k,t])=>'<option value="'+k+'"'+(s.ck===k?' selected':'')+'>'+t+'</option>').join('')+'</select>'+(s.ck==='radius'||s.ck==='chamfer'?'<input data-cv="1" data-i="'+i+'" type="number" step="any" placeholder="'+(s.ck==='radius'?'Radius':'Size')+'" value="'+s.cv+'">':'')+'</div>';
+    return h;
+  }).join('');
+  updSum();
+}
+function runB(go){
+  HDR=[];POS=[];
+  try{
+    const d=Math.max(0,v('tip')||0),dec=Math.max(0,Math.min(5,Math.round(v('dec')||0))),FLIP=$('fz').checked,nc=$('nc').checked,q=SIDE==='od'?[1,1]:[1,-1],s=SIDE==='od'?-1:1;
+    let X=v('bsx')||0,Z=0;const rv=[{V:[0,X/2],w:null}];
+    ST.forEach((st,i)=>{
+      const a=parseFloat(st.a),b=parseFloat(st.b),sx=parseFloat(st.sx),sz=parseFloat(st.sz),ez=parseFloat(st.ez),cv=parseFloat(st.cv),w={k:st.ck||'sharp',v:isNaN(cv)?null:Math.max(0,cv)},n='Step '+(i+1)+' ('+nm[st.t]+'): ';
+      const mv=(x,z,wc)=>{const P=[z,x/2],L=rv[rv.length-1];if(len(sub(P,L.V))<1e-9){if(wc)L.w=wc;return}rv.push({V:P,w:wc});X=x;Z=z};
+      const zEnd=()=>{const zE=!isNaN(ez)?ez:(!isNaN(b)&&b>0?Z-b:NaN);if(isNaN(zE))throw new Error(n+'enter a length or an end Z.');if(zE>=Z)throw new Error(n+'the end Z must be more negative than the start Z.');return zE};
+      if(st.t==='face'){if(isNaN(a))throw new Error(n+'enter a diameter.');mv(a,Z,w)}
+      else{
+        if(!isNaN(sz)){if(sz>Z+1e-9)throw new Error(n+'the start Z must be more negative than where the last step ended.');if(Math.abs(sz-Z)>1e-9)mv(X,sz,null)}
+        if(st.t==='turn'){
+          const zE=zEnd();
+          if(!isNaN(a)&&Math.abs(a-X)>1e-9)mv(a,Z,null);
+          mv(X,zE,w);
+        }else{
+          if(!isNaN(sx)&&Math.abs(sx-X)>1e-9)mv(sx,Z,null);
+          if(isNaN(a))throw new Error(n+'enter an end diameter.');
+          const zE=zEnd(),dxs=st.t==='undercut'?-q[1]:q[1];
+          if((a-X)*dxs<=0)throw new Error(n+'on '+(SIDE==='od'?'O/D':'I/D')+' the end Ø must be '+(dxs>0?'bigger':'smaller')+' than the start Ø ('+X+').');
+          mv(a,zE,w);
+        }
+      }
+      POS[i]=[X,Z];
+    });
+    if(rv.length<3)throw new Error('Add at least two steps.');
+    const vs=[{V:rv[0].V,R:-1}];
+    for(let i=1;i<rv.length-1;i++){
+      const{V,w}=rv[i],k=w?w.k:'sharp',val=w?w.v:null;
+      if(k==='chamfer'&&val>0){const ui=unit(sub(V,rv[i-1].V)),uo=unit(sub(rv[i+1].V,V));vs.push({V:sub(V,mul(ui,val)),R:-1},{V:add(V,mul(uo,val)),R:-1})}
+      else vs.push({V,R:k==='nose'?0:(k==='radius'&&val>0?val:-1)});
+    }
+    vs.push({V:rv[rv.length-1].V,R:-1});
+    HDR=ST.map((st,i)=>'('+(i+1)+' '+sumText(st).toUpperCase().replace(/Ø/g,'DIA ').replace(/[()]/g,'')+')');
+    emit(vs,s,d,dec,go,vs[0].V,vs[vs.length-1].V,FLIP,q,nc,null,['S','E'],null,true);
+    updSum();
+  }catch(e){$('err').textContent=e.message;$('out').textContent='';$('sv').innerHTML='';updSum()}
+}
+const stepOf=e=>{const r=e.target.closest('[data-i]');return r?+r.dataset.i:-1};
+$('bl').addEventListener('input',e=>{const i=stepOf(e);if(i<0)return;const f=e.target.dataset.f;if(e.target.dataset.cv)ST[i].cv=e.target.value;else if(f&&f!=='t')ST[i][f]=e.target.value;else return;bdDirty=true;run()});
+$('bl').addEventListener('change',e=>{const i=stepOf(e);if(i<0)return;if(e.target.dataset.f==='t')ST[i].t=e.target.value;else if(e.target.dataset.k)ST[i].ck=e.target.value;else return;bdDirty=true;renderSteps();run()});
+$('bl').addEventListener('focusin',()=>snap());
+$('bl').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'),i=stepOf(e);if(!b||i<0)return;const a=b.dataset.act;
+  if(a==='tog'){OPEN=OPEN===i?-1:i;renderSteps();return}
+  snap();bdDirty=true;
+  if(a==='more')ST[i].more=!ST[i].more;
+  else if(a==='del'){ST.splice(i,1);OPEN=-1}
+  else if(a==='dup'){ST.splice(i+1,0,Object.assign({},ST[i]));OPEN=i+1}
+  else if(a==='ins'){ST.splice(i+1,0,mkS('turn'));OPEN=i+1}
+  else if(a==='up'&&i>0){[ST[i-1],ST[i]]=[ST[i],ST[i-1]];OPEN=i-1}
+  else if(a==='dn'&&i<ST.length-1){[ST[i+1],ST[i]]=[ST[i],ST[i+1]];OPEN=i+1}
+  renderSteps();run();
+});
+[['aT','turn'],['aF','face'],['aP','taper'],['aU','undercut']].forEach(([id,t])=>$(id).onclick=()=>{snap();ST.push(mkS(t));OPEN=ST.length-1;bdDirty=true;renderSteps();run()});
+$('bsx').addEventListener('focus',snap);
+$('bsx').addEventListener('input',()=>{bdDirty=true;run()});
+$('ub').onclick=()=>{if(!HIST.length)return;const s=JSON.parse(HIST.pop());ST=s.ST;$('bsx').value=s.b;SIDE=s.S;bdDirty=true;OPEN=-1;renderSteps();run()};
+function tpl(k){
+  snap();const q1=SIDE==='od'?1:-1;
+  if(!bdDirty){ST=[];$('bsx').value=SIDE==='od'?0:30}
+  bdDirty=true;
+  if(k==='fc')ST.push(mkS('face',{a:20-q1}),mkS('taper',{a:20,b:.5}),mkS('turn',{b:10}));
+  else ST.push(mkS('turn',{b:10,ck:'radius',cv:1}),mkS('face',{a:20+q1*5}),mkS('turn',{b:10}));
+  OPEN=-1;renderSteps();run();
+}
+$('qFc').onclick=()=>tpl('fc');$('qSh').onclick=()=>tpl('sh');
+const PK='cncProfiles',getP=()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){return{}}};
+function listP(){const p=getP();$('pl').innerHTML='<option value="">Saved profiles…</option>'+Object.keys(p).map(k=>'<option>'+k.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join('')}
+$('ps').onclick=()=>{const n=$('pn').value.trim();if(!n)return;const p=getP();p[n]={side:SIDE,bsx:$('bsx').value,ST};try{localStorage.setItem(PK,JSON.stringify(p))}catch(e){}listP()};
+$('pld').onclick=()=>{const p=getP()[$('pl').value];if(!p)return;snap();SIDE=p.side;$('bsx').value=p.bsx;ST=p.ST.map(x=>Object.assign(mkS(x.t),x));bdDirty=true;OPEN=-1;renderSteps();run()};
+$('pdl').onclick=()=>{const k=$('pl').value,p=getP();if(!k||!p[k])return;delete p[k];try{localStorage.setItem(PK,JSON.stringify(p))}catch(e){}listP()};
+listP();
+const MTc=[['M3',3,.5],['M4',4,.7],['M5',5,.8],['M6',6,1],['M8',8,1.25],['M10',10,1.5],['M12',12,1.75],['M14',14,2],['M16',16,2],['M18',18,2.5],['M20',20,2.5],['M22',22,2.5],['M24',24,3],['M27',27,3],['M30',30,3.5],['M33',33,3.5],['M36',36,4],['M39',39,4],['M42',42,4.5],['M48',48,5]];
+const MTf=[['M8x1',8,1],['M10x1',10,1],['M10x1.25',10,1.25],['M12x1.25',12,1.25],['M12x1.5',12,1.5],['M14x1.5',14,1.5],['M16x1.5',16,1.5],['M18x1.5',18,1.5],['M20x1.5',20,1.5],['M22x1.5',22,1.5],['M24x1.5',24,1.5],['M24x2',24,2],['M27x1.5',27,1.5],['M30x1.5',30,1.5],['M30x2',30,2],['M36x1.5',36,1.5],['M42x1.5',42,1.5],['M48x1.5',48,1.5]];
+const UNCt=[['#4-40',.112,40],['#6-32',.138,32],['#8-32',.164,32],['#10-24',.19,24],['1/4-20',.25,20],['5/16-18',.3125,18],['3/8-16',.375,16],['7/16-14',.4375,14],['1/2-13',.5,13],['9/16-12',.5625,12],['5/8-11',.625,11],['3/4-10',.75,10],['7/8-9',.875,9],['1-8',1,8],['1-1/8-7',1.125,7],['1-1/4-7',1.25,7],['1-1/2-6',1.5,6],['2-4.5',2,4.5]];
+const UNFt=[['#4-48',.112,48],['#6-40',.138,40],['#8-36',.164,36],['#10-32',.19,32],['1/4-28',.25,28],['5/16-24',.3125,24],['3/8-24',.375,24],['7/16-20',.4375,20],['1/2-20',.5,20],['9/16-18',.5625,18],['5/8-18',.625,18],['3/4-16',.75,16],['7/8-14',.875,14],['1-12',1,12],['1-1/8-12',1.125,12],['1-1/4-12',1.25,12],['1-1/2-12',1.5,12]];
+const UNEFt=[['#12-32',.216,32],['1/4-32',.25,32],['5/16-32',.3125,32],['3/8-32',.375,32],['7/16-28',.4375,28],['1/2-28',.5,28],['9/16-24',.5625,24],['5/8-24',.625,24],['11/16-24',.6875,24],['3/4-20',.75,20],['13/16-20',.8125,20],['7/8-20',.875,20],['15/16-20',.9375,20],['1-20',1,20],['1-1/16-18',1.0625,18],['1-1/8-18',1.125,18],['1-3/16-18',1.1875,18],['1-1/4-18',1.25,18],['1-5/16-18',1.3125,18],['1-3/8-18',1.375,18],['1-7/16-18',1.4375,18],['1-1/2-18',1.5,18]];
+const BSWt=[['1/8',.125,40],['3/16',.1875,24],['1/4',.25,20],['5/16',.3125,18],['3/8',.375,16],['7/16',.4375,14],['1/2',.5,12],['9/16',.5625,12],['5/8',.625,11],['3/4',.75,10],['7/8',.875,9],['1',1,8],['1-1/8',1.125,7],['1-1/4',1.25,7],['1-1/2',1.5,6],['1-3/4',1.75,5],['2',2,4.5]];
+const BSFt=[['3/16',.1875,32],['1/4',.25,26],['5/16',.3125,22],['3/8',.375,20],['7/16',.4375,18],['1/2',.5,16],['9/16',.5625,16],['5/8',.625,14],['3/4',.75,12],['7/8',.875,11],['1',1,10],['1-1/8',1.125,9],['1-1/4',1.25,9],['1-1/2',1.5,8]];
+const BSPt=[['G1/16',7.723,28],['G1/8',9.728,28],['G1/4',13.157,19],['G3/8',16.662,19],['G1/2',20.955,14],['G5/8',22.911,14],['G3/4',26.441,14],['G7/8',30.201,14],['G1',33.249,11],['G1-1/8',37.897,11],['G1-1/4',41.910,11],['G1-1/2',47.803,11],['G1-3/4',53.746,11],['G2',59.614,11]];
+const NPTt=[['1/16',.3125,27,.27118,.160],['1/8',.405,27,.36351,.1615],['1/4',.54,18,.47739,.2278],['3/8',.675,18,.61201,.240],['1/2',.84,14,.75843,.320],['3/4',1.05,14,.96768,.339],['1',1.315,11.5,1.21363,.400],['1-1/4',1.66,11.5,1.55713,.420],['1-1/2',1.9,11.5,1.79609,.420],['2',2.375,11.5,2.26902,.436],['2-1/2',2.875,8,2.71953,.682],['3',3.5,8,3.34062,.766]];
+const BSPTt=[['1/16',7.723,28,4],['1/8',9.728,28,4],['1/4',13.157,19,6],['3/8',16.662,19,6.4],['1/2',20.955,14,8.2],['3/4',26.441,14,9.5],['1',33.249,11,10.4],['1-1/4',41.91,11,12.7],['1-1/2',47.803,11,12.7],['2',59.614,11,15.9],['2-1/2',75.184,11,17.5],['3',87.884,11,20.6]];
+const ACMEt=[['1/4-16',.25,16],['5/16-14',.3125,14],['3/8-12',.375,12],['1/2-10',.5,10],['5/8-8',.625,8],['3/4-6',.75,6],['7/8-6',.875,6],['1-5',1,5],['1-1/4-5',1.25,5],['1-1/2-4',1.5,4],['1-3/4-4',1.75,4],['2-4',2,4],['2-1/2-3',2.5,3],['3-2',3,2]];
+const TRt=[['Tr8x1.5',8,1.5],['Tr10x2',10,2],['Tr12x3',12,3],['Tr14x3',14,3],['Tr16x4',16,4],['Tr18x4',18,4],['Tr20x4',20,4],['Tr22x5',22,5],['Tr24x5',24,5],['Tr28x5',28,5],['Tr30x6',30,6],['Tr32x6',32,6],['Tr36x6',36,6],['Tr40x7',40,7],['Tr44x7',44,7],['Tr48x8',48,8],['Tr50x8',50,8],['Tr60x9',60,9]];
+const mkF=(f,t)=>f.k==='ACME'?{name:t[0]+' ACME',D:t[1]*25.4,P:25.4/t[2],std:'F',ang:29,fk:.3707,c:t[2]<=10?.254:.127,tpi:t[2]}:{name:t[0].replace('x',' × '),D:t[1],P:t[2],std:'F',ang:30,fk:.366,c:t[2]<=1.5?.15:t[2]<=5?.25:t[2]<=12?.5:1};
+const mkTp=(f,t)=>{const P=25.4/t[2];if(f.k==='NPT'){const E0=t[3]*25.4,L1=t[4]*25.4;return{name:t[0]+' NPT',P,std:'T',tpi:t[2],ang:60,tap:1/16,h:.8*P,d2e:E0,d2i:E0+L1/16}}const h=.640327*P,d2=t[1]-h;return{name:t[0]+' BSPT',P,std:'T',tpi:t[2],ang:55,tap:1/16,h,d2i:d2,d2e:d2-t[3]/16}};
+const FAM=[{n:'Metric coarse',d:'M3 to M48',ang:60,s:'M',a:MTc},{n:'Metric fine',d:'M8 × 1 to M48 × 1.5',ang:60,s:'M',a:MTf},{n:'UNC',d:'#4 to 2 inch',ang:60,s:'UN',a:UNCt},{n:'UNF',d:'#4 to 1-1/2 inch',ang:60,s:'UN',a:UNFt},{n:'UNEF',d:'#12 to 1-1/2 inch',ang:60,s:'UN',a:UNEFt},{n:'BSP parallel (G)',d:'G 1/16 to G 2',ang:55,s:'G',a:BSPt},{n:'BSW (Whitworth)',k:'BSW',d:'1/8 to 2 inch',ang:55,s:'W',a:BSWt},{n:'BSF (Whitworth fine)',k:'BSF',d:'3/16 to 1-1/2 inch',ang:55,s:'W',a:BSFt},{n:'NPT (tapered)',k:'NPT',d:'1/16 to 3 inch, 1:16 taper',ang:60,s:'T',a:NPTt},{n:'BSPT (tapered, R)',k:'BSPT',d:'1/16 to 3 inch, 1:16 taper',ang:55,s:'T',a:BSPTt},{n:'ACME (29°)',k:'ACME',d:'1/4 to 3 inch, general purpose',ang:29,s:'F',a:ACMEt},{n:'Trapezoidal (Tr)',k:'Tr',d:'Tr8 × 1.5 to Tr60 × 9, ISO 2904',ang:30,s:'F',a:TRt}];
+const TCL={M:{od:['6g','6h','6e','6f'],id:['6H','6G']},UN:{od:['2A','3A','1A'],id:['2B','3B','1B']},G:{od:['A','B'],id:['Std']},W:{od:['Basic'],id:['Basic']},T:{od:['Basic'],id:['Basic']},F:{od:['Basic'],id:['Basic']},C:{od:['Basic'],id:['Basic']}};
+const GTOL={28:[.107,.282,.214],19:[.125,.445,.250],14:[.142,.541,.284],11:[.180,.640,.360]};
+let TS='od',TH=null,tgen=false,tstep=1,tclPref='',FAMI=0,CYC='76';
+const mkT=(f,t)=>f.s==='F'?mkF(f,t):f.s==='T'?mkTp(f,t):f.s==='M'?{name:t[0].replace('x',' × '),D:t[1],P:t[2],std:'M',ang:60}:f.s==='UN'?{name:t[0]+' '+f.n,D:t[1]*25.4,P:25.4/t[2],std:'UN',Din:t[1],tpi:t[2],ang:60}:f.s==='W'?{name:t[0]+' '+f.k,D:t[1]*25.4,P:25.4/t[2],std:'W',tpi:t[2],ang:55}:{name:t[0].replace('G','G '),D:t[1],P:25.4/t[2],std:'G',tpi:t[2],ang:55};
+function famList(){$('famList').innerHTML=FAM.map((f,i)=>'<button type="button" class="tile" data-fam="'+i+'"><b>'+f.n+'<em>'+f.ang+'°</em></b><span>'+f.d+'</span></button>').join('')+'<button type="button" class="tile" data-fam="c"><b>Custom size<em>60°</em></b><span>Enter your own major diameter and pitch.</span></button>'}
+function thrStep(n){
+  tstep=n;['thS1','thS2','thS3','thS4'].forEach((id,i)=>$(id).classList.toggle('hide',i+1!==n));
+  $('thTtl').textContent=n<3||!TH?'Thread calculator':TH.name;
+  if(n===4){tclSet();thrRun()}
+}
+function tclSet(){const l=TCL[TH?TH.std:'M'][TS],old=$('tcl').value||tclPref;$('tcl').innerHTML=l.map(c=>'<option>'+c+'</option>').join('');$('tcl').value=l.includes(old)?old:l[0]}
+function tcalc(){
+  const D=TH.std==='T'?(TS==='od'?TH.d2e:TH.d2i)+TH.h:TH.D,P=TH.P,ext=TS==='od',cl=$('tcl').value||TCL[TH.std][TS][0],sd=TH.std,r={ext,cl,D,P};
+  let Td,Td2,TD1,TD2,dev=0;
+  if(sd==='M'){
+    const L=cl.slice(1),steps=[[.99,1.4],[1.4,2.8],[2.8,5.6],[5.6,11.2],[11.2,22.4],[22.4,45],[45,90],[90,180],[180,300]],st=steps.find(x=>D>x[0]&&D<=x[1])||steps[steps.length-1],dg=Math.sqrt(st[0]*st[1]);
+    Td2=90*Math.pow(P,.4)*Math.pow(dg,.1)/1000;Td=(180*Math.pow(P,2/3)-3.15/Math.sqrt(P))/1000;TD1=(P>=1?230*Math.pow(P,.7):433*P-190*Math.pow(P,1.22))/1000;TD2=1.32*Td2;
+    dev=(ext?{e:-(50+11*P),f:-(30+11*P),g:-(15+11*P),h:0}:{G:15+11*P,H:0})[L]/1000;
+    r.h=.6134*P;r.d2=D-.6495191*P;r.d1=D-1.0825318*P;r.d3=D-1.2268693*P;r.root=r.d3;r.hh=.6495191*P;
+  }else if(sd==='UN'){
+    const Pi=P/25.4,Di=TH.Din,tpd=(0.0015*Math.cbrt(Di)+0.0015*Math.sqrt(Di)+0.015*Math.pow(Pi,2/3))*25.4;
+    if(ext){const c3=cl==='3A';Td2=({'1A':1.5,'2A':1,'3A':.75})[cl]*tpd;dev=c3?0:-.3*tpd;Td=(c3?.06:.09)*Math.pow(Pi,2/3)*25.4}
+    else{TD2=({'1B':1.95,'2B':1.3,'3B':.975})[cl]*tpd;TD1=(TH.tpi>=20?.25*Pi-.4*Pi*Pi:.05*Math.pow(Pi,2/3)+.03*Pi/Di-.002)*25.4}
+    r.d2=D-.6495191*P;r.d1=D-1.0825318*P;r.d3=D-1.2268693*P;r.root=r.d3;
+  }else if(sd==='C'){
+    const H=P/(2*Math.tan(TH.ang*Math.PI/360));r.d2=D-.75*H;r.d1=D-1.25*H;r.root=D-17/12*H;Td=Td2=TD1=TD2=0;
+  }else if(sd==='F'){
+    r.d2=D-.5*P;r.d1=D-P;r.root=D-P-2*TH.c;Td=Td2=TD1=TD2=0;
+  }else if(sd==='T'){
+    r.d2=D-TH.h;r.d1=D-2*TH.h;r.root=r.d1;Td=Td2=TD1=TD2=0;
+  }else if(sd==='W'){
+    const h=.640327*P;r.d2=D-h;r.d1=D-2*h;r.root=r.d1;Td=Td2=TD1=TD2=0;
+  }else{
+    const t=GTOL[TH.tpi],h=.640327*P;
+    r.d2=D-h;r.d1=D-2*h;r.root=r.d1;
+    if(ext){Td2=t[0]*(cl==='B'?2:1);Td=t[2]}else{TD2=t[0];TD1=t[1]}
+  }
+  if(ext){r.majMax=D+dev;r.majMin=r.majMax-Td;r.pMax=r.d2+dev;r.pMin=r.pMax-Td2;r.blank=D+dev-Td/2;r.X=r.root+dev-Td2/2;r.h=(r.blank-r.X)/2}
+  else{r.minMin=r.d1+dev;r.minMax=r.minMin+TD1;r.pMin=r.d2+dev;r.pMax=r.pMin+TD2;r.majMin=D+dev;r.bore=r.minMin+TD1/2;r.X=D+dev+TD2/2;r.h=(r.X-r.bore)/2;if(sd==='F'){r.X=D+2*TH.c;r.h=(r.X-r.bore)/2;r.majMin=r.X}}
+  return r;
+}
+function thrRun(go){
+  tgen=false;$('terr').textContent='';if(!TH)return;
+  try{
+    const r=tcalc(),P=r.P,fz=$('tfz').checked,f3=n=>n.toFixed(3),sg=n=>f3(fz?-n:n),pf=n=>+n.toFixed(4),cp=(k,d)=>{const x=v(k);return Math.max(0,Math.min(99,Math.round(x===null?d:x)))};
+    $('s3t').textContent=TH.name+' · '+(r.ext?'External':'Internal');
+    const N=Math.max(1,Math.round(v('tn')||(P<=.75?5:P<=1?6:P<=1.5?8:P<=2?10:P<=3?12:14)));
+    const hu=Math.round(r.h*1000),Q=Math.max(1,Math.round(r.h/Math.sqrt(N)*1000)),qm=Math.max(10,Math.round(r.h*1000*.05/10)*10),fa=v('tf')||0;
+    const z1=v('tz1')||0,z2=v('tz2');if(z2===null)throw new Error('Enter the end Z.');
+    if(!(z2<z1))throw new Error('The end Z must be more negative than the start Z.');
+    const tap=TH.tap||0,sgn=r.ext?1:-1,off=z=>sgn*(z1-z)*tap,zs=z1+5,xs=r.ext?r.majMax+1+off(zs):Math.max(.5,r.minMin-1+off(zs)),xe=r.ext?r.majMax+1+off(z2):Math.max(.5,r.minMin-1+off(z2)),xr=r.ext?Math.max(xs,xe):Math.min(xs,xe),rt=-sgn*tap*(zs-z2)/2,p2=n=>String(n).padStart(2,'0'),m=cp('tm',1),an=cp('ta',60),lom=v('tr'),lo=Math.max(0,Math.min(99,Math.round(10*(lom===null?P:lom)/P)));$('trh').textContent='P digits '+p2(m)+p2(lo)+p2(an)+(lom===null?'':'   ·   lead-out '+pf(lom)+' mm = '+pf(lom/P)+' × pitch');
+    const d=[TH.name+'  '+r.cl+'  '+(r.ext?'external':'internal'),
+      'Pitch '+pf(P)+'   thread depth '+f3(r.h),
+      r.ext?'Major Ø   '+f3(r.majMax)+' / '+f3(r.majMin)+'   (max / min)':'Minor Ø   '+f3(r.minMin)+' / '+f3(r.minMax)+'   (min / max)',
+      'Pitch Ø   '+f3(r.pMax)+' / '+f3(r.pMin)+'   (max / min)',
+      r.ext?'Root Ø    '+f3(r.root+(r.pMax-r.d2)):'Major Ø   '+f3(r.majMin)+' min',
+      r.ext?'Turn blank Ø  '+f3(r.blank):'Bore Ø  '+f3(r.bore),'Thread angle '+TH.ang+'°'+(TH.std==='W'?'   (basic profile, no tolerance applied)':TH.std==='T'?'   (basic profile, no tolerance. Check with the thread gauge)':TH.std==='C'?'   (estimate: ISO V proportions scaled to the angle, no tolerance. ACME and trapezoidal threads have flat crests, so check the depth)':'')].concat(tap?['Taper 1:'+Math.round(1/tap)+' on Ø. The Ø above are at the Z start face (part end).','At end Z: '+(r.ext?'root Ø ':'major Ø ')+f3(r.X+off(z2)),'Taper R '+f3(rt)+' (start radius − end radius)']:[]);
+    if(TH.std==='F'){const tn=Math.tan(TH.ang*Math.PI/360);d.push('Crest flat '+f3(TH.fk*P)+'   root flat (max tool tip) '+f3(TH.fk*P-2*TH.c*tn),'Clearance '+f3(TH.c)+' per side, basic profile. Use a tool tip no wider than the root flat.')}
+    $('tdim').textContent=d.join('\n');
+    const pas=[],xp=[];let prev=0;for(let i=1;i<=N;i++){const c=r.h*Math.sqrt(i/N);xp.push(i===N?r.X:(r.ext?r.blank-2*c:r.bore+2*c));pas.push(String(i).padStart(2)+'  cut '+f3(c-prev)+'  total '+f3(c)+'  X '+f3((r.ext?r.blank-2*c:r.bore+2*c)+off(z2)));prev=c}
+    pas.push('+ '+m+' spring pass'+(m===1?'':'es')+' at the same depth');
+    $('tpas').textContent=pas.join('\n');
+    const hdr='('+TH.name.replace(' × ','X')+' '+r.cl+(r.ext?' EXTERNAL':' INTERNAL')+' G'+CYC+(fz?', Z FLIPPED':'')+')',st='G00 X'+f3(xs)+' Z'+sg(zs);
+    let g;
+    if(CYC==='76')g=[hdr,st,'G76 P'+p2(m)+p2(lo)+p2(an)+' Q'+qm+' R'+fa.toFixed(3),'G76 X'+f3(r.X+off(z2))+' Z'+sg(z2)+(tap?' R'+f3(rt):'')+' P'+hu+' Q'+Q+' F'+pf(P)];
+    else{
+      const all=[...xp];for(let k=0;k<m;k++)all.push(r.X);
+      if(CYC==='92')g=[hdr,st,'G92 X'+f3(all[0]+off(z2))+' Z'+sg(z2)+(tap?' R'+f3(rt):'')+' F'+pf(P),...all.slice(1).map(x=>'X'+f3(x+off(z2)))];
+      else{
+        const loz=Math.min(lom===null?P:lom,z1-z2);g=[hdr];
+        all.forEach(x=>{g.push('G00 X'+f3(x+off(zs))+' Z'+sg(zs));
+          if(loz>0)g.push('G32 '+(tap?'X'+f3(x+off(z2+loz))+' ':'')+'Z'+sg(z2+loz)+' F'+pf(P),'G32 X'+f3(x+off(z2+loz)+(r.ext?2*loz:-2*loz))+' Z'+sg(z2)+' F'+pf(P));else g.push('G32 '+(tap?'X'+f3(x+off(z2))+' ':'')+'Z'+sg(z2)+' F'+pf(P));
+          g.push('G00 X'+f3(xr),'G00 Z'+sg(zs))});
+      }
+    }
+    ['76','92','32'].forEach(k=>$('cy'+k).classList.toggle('on',CYC===k));
+    [$('ta').parentNode,$('tf').parentNode].forEach(n=>{if(n&&n.classList)n.classList.toggle('hide',CYC!=='76')});
+    if(CYC!=='76')$('trh').textContent=CYC==='92'?'G92: the pull-out is set by your control parameter. Spring passes repeat the last X.':'G32: 45° pull-out over '+pf(Math.min(lom===null?P:lom,z1-z2))+' mm at the end of each pass. Spring passes repeat the last X.';
+    tgen=go===true;$('tout').textContent=tgen?g.join('\n'):'Press ENTER to generate the code.';
+  }catch(e){$('terr').textContent=e.message;$('tdim').textContent='';$('tpas').textContent='';$('tout').textContent=''}
+  try{localStorage.setItem('cncThr3',JSON.stringify({cl:$('tcl').value,f:$('tf').value,fz:$('tfz').checked,m:$('tm').value,cyc:CYC}))}catch(e){}
+}
+famList();
+function pickDone(){$('tr').value=+TH.P.toFixed(3);$('s2t').textContent=TH.name+' · '+TH.ang+'°';thrStep(3)}
+$('famList').addEventListener('click',e=>{const b=e.target.closest('[data-fam]');if(!b)return;const i=b.dataset.fam==='c'?'c':+b.dataset.fam;FAMI=i;
+  $('szList').classList.toggle('hide',i==='c');$('szCustom').classList.toggle('hide',i!=='c');
+  if(i==='c')$('s1t').textContent='Custom size';else{$('s1t').textContent=FAM[i].n+' · '+FAM[i].ang+'°';$('szList').innerHTML=FAM[i].a.map((t,j)=>'<button type="button" data-t="'+i+'-'+j+'">'+(FAM[i].s==='M'?t[0].replace('x',' × '):t[0].replace(/^G/,'G '))+'</button>').join('')}
+  thrStep(2)});
+$('szList').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const[i,j]=b.dataset.t.split('-').map(Number);TH=mkT(FAM[i],FAM[i].a[j]);$('ta').value=TH.ang;pickDone()});
+$('cuse').onclick=()=>{const D=v('cdia'),P=v('cpit'),A=v('cang')===null?60:v('cang');if(!(D>0&&P>0)){$('cerr').textContent='Enter the major diameter and the pitch.';return}if(!(A>0&&A<120)){$('cerr').textContent='Enter a thread angle between 1 and 119 degrees.';return}$('cerr').textContent='';TH={name:'Custom '+D+' × '+P+(A===60?'':' @ '+A+'°'),D,P,std:A===60?'M':'C',ang:A};$('ta').value=Math.round(A);pickDone()};
+const thI=ext=>{let p;if(ext){p='M10 26';for(let i=0;i<10;i++)p+='L'+(15+i*10)+' 14L'+(20+i*10)+' 26';p+='L110 44';for(let i=9;i>=0;i--)p+='L'+(15+i*10)+' 56L'+(10+i*10)+' 44';p+='Z';return'<svg viewBox="0 0 120 70" style="width:100%;max-height:80px"><path d="'+p+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M2 35H118" stroke="currentColor" stroke-dasharray="4 3" opacity=".5" fill="none"/><path d="M54 1L60 11L66 1Z" fill="#ef4444"/></svg>'}
+  p='M10 22';for(let i=0;i<10;i++)p+='L'+(15+i*10)+' 30L'+(20+i*10)+' 22';p+='L110 48';for(let i=9;i>=0;i--)p+='L'+(15+i*10)+' 40L'+(10+i*10)+' 48';p+='Z';
+  return'<svg viewBox="0 0 120 70" style="width:100%;max-height:80px"><path d="M10 6H110V64H10Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="'+p+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M54 35L60 26L66 35Z" fill="#ef4444"/></svg>'};
+$('sExt').innerHTML=thI(true)+'<b>External</b><span>Cutting a thread on the outside (male).</span>';$('sInt').innerHTML=thI(false)+'<b>Internal</b><span>Cutting a thread in a bore (female).</span>';
+$('sExt').onclick=()=>{TS='od';thrStep(4)};$('sInt').onclick=()=>{TS='id';thrStep(4)};
+['tz1','tz2','tn','tf','tfz','tcl','tm','tr','ta'].forEach(i=>$(i).addEventListener('input',()=>thrRun()));
+$('tcl').addEventListener('change',()=>{tclPref=$('tcl').value;thrRun()});
+$('ten').onclick=()=>thrRun(true);
+['76','92','32'].forEach(k=>$('cy'+k).onclick=()=>{CYC=k;thrRun()});
+$('thr').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&tstep===4)thrRun(true)});
+$('bk2').onclick=()=>{if(tstep===1)go('home');else thrStep(tstep-1)};
+$('tcp').addEventListener('click',()=>{if(!tgen)return;const t=$('tout').textContent,b=$('tcp'),ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy G-code',1200)},fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()};try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}});
+try{const s=JSON.parse(localStorage.getItem('cncThr3')||'{}');if(s.cl)tclPref=s.cl;if(s.f!==undefined)$('tf').value=s.f;if(s.fz)$('tfz').checked=true;if(s.m!==undefined)$('tm').value=s.m;if(['76','92','32'].includes(s.cyc))CYC=s.cyc}catch(e){}
+let MS='int';
+function tmRun(){
+  $('mErr').textContent='';
+  try{
+    const D=v('mD'),P=v('mP'),L=v('mL')||0,A=v('mA')||60,dc=v('mC'),z=v('mZ')||1,Vc=v('mV'),fz=v('mFz')||0,int=MS==='int';
+    if(!(D>0&&P>0&&dc>0))throw new Error('Enter the major diameter, pitch and cutter diameter.');
+    if(!(A>0&&A<120))throw new Error('Enter a thread angle between 1 and 119 degrees.');
+    const H=P/(2*Math.tan(A*Math.PI/360)),h=int?5*H/8:17*H/24,root=D-2*h,edge=int?D:root,path=int?D-dc:root+dc;
+    if(path<=0)throw new Error('The cutter is too big for this thread.');
+    const S=v('mS')||(Vc>0?(UNIT==='in'?12:1000)*Vc/(Math.PI*dc):0),Fe=fz*z*S,Fc=Fe*path/edge,f=(n,d=3)=>(+n.toFixed(d)).toString();
+    const out=['Thread  '+f(D)+' × '+f(P)+'  '+(int?'internal':'external')+'  '+f(A,1)+'°',
+      'Thread depth (radial)  '+f(h),
+      (int?'Minor Ø (bore)  ':'Root Ø  ')+f(root),
+      'Cutter path  Ø '+f(path)+'   (radius '+f(path/2)+')',
+      'Helical turns  '+f(L/P,2)+'   Z per turn '+f(P),
+      'Spindle  '+(S?f(S,0)+' rpm':'enter a speed'),
+      'Edge feed  '+f(Fe,UNIT==='in'?1:0)+(UNIT==='in'?' IPM':' mm/min'),
+      'Centre feed (arc)  '+f(Fc,UNIT==='in'?1:0)+(UNIT==='in'?' IPM':' mm/min')];
+    if(int&&dc>=root-.2)out.push('Warning: the cutter is close to or bigger than the bore ('+f(root)+').');
+    $('mRes').textContent=out.join('\n');
+  }catch(e){$('mErr').textContent=e.message;$('mRes').textContent=''}
+}
+['mD','mP','mL','mA','mC','mZ','mV','mFz','mS'].forEach(i=>$(i).addEventListener('input',()=>tmRun()));
+$('mInt').onclick=()=>{MS='int';$('mInt').classList.add('on');$('mExt').classList.remove('on');tmRun()};
+$('mExt').onclick=()=>{MS='ext';$('mExt').classList.add('on');$('mInt').classList.remove('on');tmRun()};
+$('bk3').onclick=()=>go('home');
+function hxRun(){
+  $('hErr').textContent='';
+  try{
+    const AF=v('hA'),B=v('hB'),Lh=v('hL')||0,dc=v('hC'),ae=v('hE')||1,f=(n,d=3)=>(+n.toFixed(d)).toString();
+    if(!(AF>0&&B>0&&dc>0))throw new Error('Enter the across flats, bar Ø and cutter Ø.');
+    if(B<=AF)throw new Error('The bar must be bigger than the across flats.');
+    const AC=AF/Math.cos(Math.PI/6),R=B/2,full=B>=AC-1e-9,phi=Math.acos(AF/B)*180/Math.PI,depth=(B-AF)/2,passes=Math.max(1,Math.ceil(depth/ae-1e-9)),per=depth/passes;
+    const chord=2*Math.sqrt(R*R-(AF/2)*(AF/2)),flat=Math.min(chord,AF/Math.sqrt(3)),offs=[];
+    for(let k=1;k<=passes;k++)offs.push(f(AF/2+dc/2+depth-k*per));
+    const out=['Across flats  '+f(AF)+'    Across corners  '+f(AC),
+      'Bar Ø  '+f(B)+(full?'   (full sharp corners)':'   (corners left rounded: bar is smaller than '+f(AC)+')'),
+      'Depth per flat  '+f(depth)+'   in '+passes+' pass'+(passes>1?'es':'')+' of '+f(per),
+      'Flat width at the bar  '+f(flat),
+      full?'':'Corner arc left on each corner  '+f(R*(60-2*phi)*Math.PI/180,2)+' long',
+      'Indexing (C axis)  0, 60, 120, 180, 240, 300°',
+      'Side milling: cutter centre '+f(AF/2+dc/2)+' from the axis at the finish; pass offsets '+offs.join(', '),
+      'End milling (radial cutter): flat plane at '+f(AF/2)+' from the axis; '+Math.max(1,Math.ceil(flat/(.75*dc)))+' pass'+(Math.ceil(flat/(.75*dc))>1?'es':'')+' across the flat',
+      'Hex length  '+f(Lh)].filter(Boolean);
+    $('hRes').textContent=out.join('\n');
+    const sc=48/Math.max(R,AC/2),pts=[0,1,2,3,4,5].map(k=>{const a=(30+60*k)*Math.PI/180;return(AC/2*sc*Math.cos(a)).toFixed(2)+','+(-AC/2*sc*Math.sin(a)).toFixed(2)}).join(' ');
+    $('hxs').innerHTML='<circle cx="0" cy="0" r="'+(R*sc).toFixed(2)+'" fill="none" stroke="var(--prof)" stroke-width="1.2" stroke-dasharray="3 2"/><polygon points="'+pts+'" fill="none" stroke="var(--acc)" stroke-width="1.6"/><circle cx="'+((AF/2+dc/2)*sc).toFixed(2)+'" cy="0" r="'+(dc/2*sc).toFixed(2)+'" fill="var(--acc)" fill-opacity=".18" stroke="var(--acc)" stroke-width=".8"/><text x="0" y="3" font-size="7" text-anchor="middle" fill="currentColor">AF '+f(AF)+'</text>';
+  }catch(e){$('hErr').textContent=e.message;$('hRes').textContent='';$('hxs').innerHTML=''}
+}
+['hA','hB','hL','hC','hE'].forEach(i=>$(i).addEventListener('input',()=>hxRun()));
+$('bk4').onclick=()=>go('home');
+function drRun(){
+  $('dErr').textContent='';
+  try{
+    const D=v('dD'),A=v('dA'),dep=v('dDepth'),Lk=v('dL'),f=(n,d=3)=>(+n.toFixed(d)).toString();
+    if(!(D>0))throw new Error('Enter the drill diameter.');
+    const out=['Drill Ø  '+f(D)];let L,ang=A;
+    if(Lk>0&&!(A>0)){ang=2*Math.atan((D/2)/Lk)*180/Math.PI;L=Lk;out.push('Point angle  '+f(ang,2)+'°   (from the point length '+f(Lk)+')')}
+    else{if(!(A>0&&A<180))throw new Error('Enter a point angle between 1 and 179 degrees.');L=(D/2)/Math.tan(A*Math.PI/360);out.push('Point angle  '+f(A,1)+'°')}
+    out.push('Point length  '+f(L)+'   ('+f(100*L/D,1)+'% of Ø)');
+    if(Lk>0&&A>0){const a2=2*Math.atan((D/2)/Lk)*180/Math.PI;out.push('A point length of '+f(Lk)+' would be '+f(a2,2)+'°')}
+    if(dep>0){out.push('Full-diameter depth  '+f(dep),'Depth to the drill tip  '+f(dep+L))}
+    out.push('Half angle  '+f(ang/2,2)+'°   per side from the axis');
+    $('dRes').textContent=out.join('\n');
+    const r=D/2,sc=45/Math.max(r,L),w=r*sc,l=L*sc;
+    $('dSv').innerHTML='<path d="M'+(-w).toFixed(1)+' 5 V'+(5+w*0).toFixed(1)+' H'+w.toFixed(1)+' V5" fill="none" stroke="currentColor" stroke-opacity=".0"/><path d="M'+(-w).toFixed(1)+' 2 V32 L0 '+(32+l).toFixed(1)+' L'+w.toFixed(1)+' 32 V2" fill="none" stroke="var(--acc)" stroke-width="1.8" stroke-linejoin="round"/><path d="M'+(-w-6).toFixed(1)+' 32 H'+(w+6).toFixed(1)+'" stroke="var(--prof)" stroke-dasharray="3 2" stroke-width=".8"/><text x="'+(w+8).toFixed(1)+'" y="'+(32+l/2).toFixed(1)+'" font-size="6" fill="currentColor">'+f(L,2)+'</text>';
+  }catch(e){$('dErr').textContent=e.message;$('dRes').textContent='';$('dSv').innerHTML=''}
+}
+['dD','dA','dDepth','dL'].forEach(i=>$(i).addEventListener('input',()=>drRun()));
+$('dChips').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){$('dA').value=b.dataset.a;drRun()}});
+$('bk5').onclick=()=>go('home');
+const SUG={od:[
+ ['Front chamfer + turn',0,[mkS('face',{a:19}),mkS('taper',{a:20,b:.5}),mkS('turn',{b:20})]],
+ ['Stepped shaft',0,[mkS('face',{a:14}),mkS('turn',{b:12,ck:'radius',cv:.5}),mkS('face',{a:20}),mkS('turn',{b:15})]],
+ ['Taper then cylinder',0,[mkS('face',{a:8}),mkS('taper',{a:16,b:6}),mkS('turn',{b:10})]],
+ ['Groove (undercut) relief',0,[mkS('face',{a:20}),mkS('turn',{b:10}),mkS('undercut',{a:16,b:2}),mkS('turn',{b:4}),mkS('face',{a:20}),mkS('turn',{b:10})]],
+ ['Round nose',0,[mkS('face',{a:20,ck:'radius',cv:3}),mkS('turn',{b:15})]]],
+ id:[
+ ['Bore with mouth chamfer',30,[mkS('face',{a:21}),mkS('taper',{a:20,b:.5}),mkS('turn',{b:20})]],
+ ['Stepped bore',30,[mkS('face',{a:20}),mkS('turn',{b:15,ck:'radius',cv:1}),mkS('face',{a:16}),mkS('turn',{b:10})]],
+ ['Counterbore',30,[mkS('face',{a:24}),mkS('turn',{b:6}),mkS('face',{a:16}),mkS('turn',{b:14})]],
+ ['Tapered bore',30,[mkS('face',{a:20}),mkS('taper',{a:12,b:8}),mkS('turn',{b:6})]],
+ ['Bore relief (undercut)',30,[mkS('face',{a:20}),mkS('turn',{b:10}),mkS('undercut',{a:24,b:2}),mkS('turn',{b:4}),mkS('face',{a:20}),mkS('turn',{b:6})]]]};
+function pbVerts(steps,sx){
+  let X=sx,Z=0;const vs=[[0,X/2]];
+  const mv=(x,z)=>{const P=[z,x/2],L=vs[vs.length-1];if(Math.hypot(P[0]-L[0],P[1]-L[1])>1e-9)vs.push(P);X=x;Z=z};
+  steps.forEach(s=>{const a=parseFloat(s.a),b=parseFloat(s.b),ez=parseFloat(s.ez),sz=parseFloat(s.sz),sx2=parseFloat(s.sx);
+    if(s.t==='face')mv(a,Z);
+    else{
+      if(!isNaN(sz)&&sz<Z)mv(X,sz);
+      const zE=!isNaN(ez)?ez:Z-b;
+      if(s.t==='turn'){if(!isNaN(a))mv(a,Z);mv(X,zE)}
+      else{if(!isNaN(sx2))mv(sx2,Z);mv(a,zE)}
+    }});
+  return vs;
+}
+function thumb(vs){
+  const zs=vs.map(p=>p[0]),rs=vs.map(p=>p[1]),x0=Math.min(...zs),x1=Math.max(...zs),y0=Math.min(...rs),y1=Math.max(...rs);
+  const w=Math.max(x1-x0,1),h=Math.max(y1-y0,1),sc=Math.min(92/w,50/h),ox=4+(92-w*sc)/2,oy=5+(50-h*sc)/2;
+  const pts=vs.map(p=>[ox+(p[0]-x0)*sc,oy+(y1-p[1])*sc]);
+  let arrows='';
+  for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<7)continue;const ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,s=2.8,f=n=>n.toFixed(1);
+    arrows+='<polygon points="'+f(mx+ux*s)+','+f(my+uy*s)+' '+f(mx-ux*s*.6-uy*s*.55)+','+f(my-uy*s*.6+ux*s*.55)+' '+f(mx-ux*s*.6+uy*s*.55)+','+f(my-uy*s*.6-ux*s*.55)+'" fill="var(--acc)"/>'}
+  return '<svg viewBox="0 0 100 60" style="width:100%;height:auto;display:block"><path d="M'+pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L')+'" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-linejoin="round"/>'+arrows+'<circle cx="'+pts[0][0].toFixed(1)+'" cy="'+pts[0][1].toFixed(1)+'" r="2.2" fill="#22c55e"/></svg>';
+}
+function renderSug(){$('sugList').innerHTML=SUG[SIDE].map((p,i)=>'<button type="button" data-sg="'+i+'">'+thumb(pbVerts(p[2],p[1]))+'<span>'+p[0]+'</span></button>').join('')}
+$('sugList').addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(!b)return;const p=SUG[SIDE][+b.dataset.sg];snap();ST=p[2].map(x=>Object.assign({},x));$('bsx').value=p[1];bdDirty=true;OPEN=-1;renderSteps();run()});
+let SFM='turn',SFMODE='side',STM='fin',SMM='fin';
+function sfRun(){
+  $('sfErr').textContent='';
+  const f=(n,d=3)=>(+n.toFixed(d)).toString(),out=[];
+  const IN=UNIT==='in',K=IN?25.4:1,U=IN?'in':'mm',g=x=>f(x/K,IN?4:3),RK=IN?39.37:1,ras=x=>IN?f(x*39.37,1)+' µin':f(x,2)+' µm',alt=x=>IN?f(x,2)+' µm':f(x*39.37,1)+' µin';
+  try{
+    if(SFM==='turn'){
+      const r=v('sfR')*K,fe=v('sfF')*K,ra=v('sfRa')/RK;
+      if(!(r>0))throw new Error('Enter the tool nose radius.');
+      if(STM==='fin'){
+        if(!(fe>0))throw new Error('Enter the feed per rev.');
+        const rt=fe*fe/(8*r)*1000,rav=rt/4;
+        out.push('You should get about Ra '+ras(rav)+'   ('+alt(rav)+')','Rt (peak to valley)  '+ras(rt),'','Nose radius '+g(r)+' at '+g(fe)+' '+U+'/rev');
+        if(fe>2*r)out.push('','Warning: the feed is more than twice the nose radius, so this formula does not hold.');
+      }else{
+        if(!(ra>0))throw new Error('Enter the finish you want (Ra in µm).');
+        const fm=Math.sqrt(32*r*ra/1000);
+        out.push('Run a feed of up to '+g(fm)+' '+U+'/rev','to get Ra '+ras(ra)+' with a '+g(r)+' nose radius','','Other finishes with this nose radius:');
+        [0.4,0.8,1.6,3.2].forEach(x=>out.push('  Ra '+(IN?f(x*39.37,0)+' µin':x+' µm')+'  →  up to '+g(Math.sqrt(32*r*x/1000))+' '+U+'/rev'));
+        if(fm>2*r)out.push('','Warning: that feed is more than twice the nose radius. Use a bigger nose radius or accept a rougher finish.');
+      }
+      out.push('','Ra ≈ f² / (32 r). The real finish is usually rougher than this (wear, vibration, built-up edge).');
+    }else{
+      const D=v('sfD')*K,z=v('sfZ')||1,fz=v('sfFz')*K,s=v('sfS')*K,ra=v('sfRa2')/RK;
+      if(!(D>0))throw new Error(SFMODE==='face'?'Enter the insert nose radius.':'Enter the cutter diameter.');
+      if(SMM==='fin'&&!(fz>0))throw new Error('Enter the feed per tooth.');if(SMM==='feed'&&!(ra>0))throw new Error('Enter the finish you want (Ra in µm).');
+      const R=SFMODE==='face'?D:D/2,rt=x=>x*x/(8*R)*1000,line=(t,v2)=>out.push(t+'  '+ras(v2)+'   Ra ≈ '+ras(v2/4)+' ('+alt(v2/4)+')');
+      out.push((SFMODE==='side'?'Side milling':SFMODE==='face'?'Face mill, nose radius '+g(D):'Ball nose Ø '+g(D))+(SFMODE==='side'?'  Ø '+g(D):''));
+      if(SMM==='fin'&&fz>0){line('Rt along the feed (fz '+g(fz)+')',rt(fz));
+        if(SFMODE==='face'&&z>1)line('Rt if one tooth sits higher (feed per rev '+g(fz*z)+')',rt(fz*z))}
+      if(SMM==='fin'&&SFMODE==='ball'&&s>0){if(s>=2*R)out.push('Warning: the stepover is bigger than the ball diameter.');else line('Rt between passes (stepover '+g(s)+')',(R-Math.sqrt(R*R-s*s/4))*1000)}
+      if(SMM==='feed'&&ra>0){const m=Math.sqrt(32*R*ra/1000);out.push('','For Ra '+ras(ra)+':','  max feed per tooth  '+g(m)+(SFMODE==='face'&&z>1?'   (per rev '+g(m/z)+' each tooth if one sits higher)':''));if(SFMODE==='ball')out.push('  max stepover  '+g(m))}
+      out.push('','Rt ≈ f² / (8 R) and Ra ≈ Rt / 4. Real finish is usually rougher (runout, wear, vibration).');
+    }
+    $('sfRes').textContent=out.join('\n');
+  }catch(e){$('sfErr').textContent=e.message;$('sfRes').textContent=''}
+}
+['sfR','sfF','sfRa','sfD','sfZ','sfFz','sfS','sfRa2'].forEach(i=>$(i).addEventListener('input',()=>sfRun()));
+$('sfChips').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){$('sfR').value=UNIT==='in'?+(b.dataset.r/25.4).toFixed(4):b.dataset.r;sfRun()}});
+$('sfTm').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;STM=b.dataset.tm;[...$('sfTm').children].forEach(x=>x.classList.toggle('on',x===b));$('sfFw').classList.toggle('hide',STM!=='fin');$('sfRw').classList.toggle('hide',STM!=='feed');$('sfTh').textContent=STM==='fin'?'Enter the nose radius and the feed you are running. It gives the finish you should get.':'Enter the nose radius and the finish you want. It gives the feed to run.';sfRun()});
+$('sfT').onclick=()=>{SFM='turn';$('sfT').classList.add('on');$('sfM').classList.remove('on');$('sfTurn').classList.remove('hide');$('sfMill').classList.add('hide');sfRun()};
+$('sfM').onclick=()=>{SFM='mill';$('sfM').classList.add('on');$('sfT').classList.remove('on');$('sfMill').classList.remove('hide');$('sfTurn').classList.add('hide');sfRun()};
+$('sfMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;SFMODE=b.dataset.m;
+  [...$('sfMode').children].forEach(x=>x.classList.toggle('on',x===b));
+  $('sfLbl').textContent=SFMODE==='face'?'Insert nose radius':SFMODE==='ball'?'Ball Ø':'Cutter Ø';$('sfSw').classList.toggle('hide',SFMODE!=='ball'||SMM!=='fin');sfRun()});
+$('sfMm').addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(!b)return;SMM=b.dataset.mm;[...$('sfMm').children].forEach(x=>x.classList.toggle('on',x===b));$('sfFzw').classList.toggle('hide',SMM!=='fin');$('sfRa2w').classList.toggle('hide',SMM!=='feed');$('sfSw').classList.toggle('hide',SFMODE!=='ball'||SMM!=='fin');$('sfMh').textContent=SMM==='fin'?'Enter the cutter and the feed per tooth you are running. It gives the finish you should get.':'Enter the cutter and the finish you want. It gives the max feed per tooth (and stepover for ball nose).';sfRun()});
+$('bk6').onclick=()=>go('home');$('bk7').onclick=()=>go('home');$('bk8').onclick=()=>go('home');$('bk9').onclick=()=>go('home');
+const NUM={1:.228,2:.221,3:.213,4:.209,5:.2055,6:.204,7:.201,8:.199,9:.196,10:.1935,11:.191,12:.189,13:.185,14:.182,15:.18,16:.177,17:.173,18:.1695,19:.166,20:.161,21:.159,22:.157,23:.154,24:.152,25:.1495,26:.147,27:.144,28:.1405,29:.136,30:.1285,31:.12,32:.116,33:.113,34:.111,35:.11,36:.1065,37:.104,38:.1015,39:.0995,40:.098,41:.096,42:.0935,43:.089,44:.086,45:.082,46:.081,47:.0785,48:.076,49:.073,50:.07,51:.067,52:.0635,53:.0595,54:.055,55:.052,56:.0465,57:.043,58:.042,59:.041,60:.04};
+const LET=[.234,.238,.242,.246,.25,.257,.261,.266,.272,.277,.281,.29,.295,.302,.316,.323,.332,.339,.348,.358,.368,.377,.386,.397,.404,.413];
+const DR=(()=>{const a=[],g=(x,y)=>y?g(y,x%y):x;for(let n=1;n<=128;n++){const w=Math.floor(n/64),r=n%64;let l;if(!r)l=''+w;else{const d=g(r,64);l=(w?w+'-':'')+r/d+'/'+64/d}a.push([l,n/64])}for(const k in NUM)a.push(['#'+k,NUM[k]]);'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach((c,i)=>a.push([c,LET[i]]));return a})();
+const ds=x=>{let b=DR[0];for(const e of DR)if(Math.abs(e[1]-x)<Math.abs(b[1]-x))b=e;return b};
+const f1=x=>Math.round(x*10+1e-9)/10;
+function ud(s){const p=s.split('-'),t=+p.pop(),b=p.join('-');let d;if(b[0]==='#')d=.06+.013*(+b.slice(1));else d=b.split('-').reduce((a,x)=>a+(x.includes('/')?x.split('/')[0]/x.split('/')[1]:+x),0);return [d,t]}
+const TPN=['Metric coarse','Metric fine','UNC','UNF','UNEF','BSP parallel G','BSP taper R/Rc','NPT','ACME','Tr','Custom'];let TPS=0;
+const MC=[[1.6,.35],[2,.4],[2.5,.45],[3,.5],[3.5,.6],[4,.7],[5,.8],[6,1],[7,1],[8,1.25],[10,1.5],[12,1.75],[14,2],[16,2],[18,2.5],[20,2.5],[22,2.5],[24,3],[27,3],[30,3.5],[36,4],[42,4.5],[48,5]];
+const MF=[[6,.75],[8,1],[10,1],[10,1.25],[12,1],[12,1.25],[12,1.5],[14,1.5],[16,1.5],[18,1.5],[20,1],[20,1.5],[22,1.5],[24,1.5],[24,2],[27,2],[30,1.5],[30,2],[36,1.5],[36,2],[36,3],[42,3],[48,3]];
+const UNC='#2-56,#3-48,#4-40,#5-40,#6-32,#8-32,#10-24,#12-24,1/4-20,5/16-18,3/8-16,7/16-14,1/2-13,9/16-12,5/8-11,3/4-10,7/8-9,1-8,1-1/8-7,1-1/4-7,1-1/2-6',UNF='#2-64,#3-56,#4-48,#5-44,#6-40,#8-36,#10-32,#12-28,1/4-28,5/16-24,3/8-24,7/16-20,1/2-20,9/16-18,5/8-18,3/4-16,7/8-14,1-12,1-1/8-12,1-1/4-12,1-3/8-12,1-1/2-12',UNEF='#12-32,1/4-32,5/16-32,3/8-32,7/16-28,1/2-28,9/16-24,5/8-24,11/16-24,3/4-20,13/16-20,7/8-20,15/16-20,1-20,1-1/16-18,1-1/8-18,1-3/16-18,1-1/4-18,1-5/16-18,1-3/8-18,1-7/16-18,1-1/2-18';
+const BSPP=[['1/8-28',8.8,9.728,.907],['1/4-19',11.8,13.157,1.337],['3/8-19',15.25,16.662,1.337],['1/2-14',19,20.955,1.814],['5/8-14',21,22.911,1.814],['3/4-14',24.5,26.441,1.814],['7/8-14',28.3,30.201,1.814],['1-11',30.5,33.249,2.309],['1-1/8-11',35.2,37.897,2.309],['1-1/4-11',39.5,41.91,2.309],['1-1/2-11',45,47.803,2.309],['2-11',57,59.614,2.309]];
+const BSPT=[['1/8-28',8.4],['1/4-19',11.2],['3/8-19',14.7],['1/2-14',18.3],['3/4-14',23.7],['1-11',29.7],['1-1/4-11',38.4],['1-1/2-11',44.5],['2-11',56]];
+const NPT=[['1/16-27',.25],['1/8-27',.339],['1/4-18',.4375],['3/8-18',.578125],['1/2-14',.71875],['3/4-14',.921875],['1-11.5',1.15625],['1-1/4-11.5',1.5],['1-1/2-11.5',1.734375],['2-11.5',2.21875]];
+const ACME='1/4-16,5/16-14,3/8-12,7/16-12,1/2-10,5/8-8,3/4-6,7/8-6,1-5,1-1/4-5,1-1/2-4,1-3/4-4,2-4',TR='10x2,12x3,14x4,16x4,18x4,20x4,22x5,24x5,26x5,28x5,30x6,32x6,36x6,40x7,44x7,48x8,52x8,60x9';
+const ob=(v,lo,hi,l)=>({v,lo,hi,l:l||''}),mm=x=>x*25.4;
+const mrows=a=>a.map(([D,P])=>{const ex={'8x1.25':6.8,'12x1.75':10.2,'6x0.75':5.25,'2.5x0.45':2.05};return ['M'+D+'\u00d7'+P,ob(ex[D+'x'+P]||f1(D-P),D-1.0392*P,D-.8444*P),D<=30?ob(f1(D-.476*P),D-.51*P,D-.442*P):null,D>=2?ob(f1(D+.3*P),D+.25*P,D+.35*P):null]});
+const irows=s=>s.split(',').map(z=>{const [D,t]=ud(z),c=ds(D-.9743/t),f=ds(D-.476/t),i=ds(D+.3/t);return [z,ob(mm(c[1]),mm(D-1.0392/t),mm(D-.8444/t),c[0]),ob(mm(f[1]),mm(D-.51/t),mm(D-.442/t),f[0]),ob(mm(i[1]),mm(D+.25/t),mm(D+.35/t),i[0])]});
+function tpRows(i){if(i===10)return crow();return i===0?mrows(MC):i===1?mrows(MF):i===2?irows(UNC):i===3?irows(UNF):i===4?irows(UNEF):i===5?BSPP.map(([s,v,D,P])=>{const lo=D-1.28065*P;return ['G'+s,ob(v,lo,lo+.3*P),null,null]}):i===6?BSPT.map(([s,v])=>['R '+s,ob(v,v*.98,v*1.02),null,null]):i===7?NPT.map(([s,v])=>['NPT '+s,ob(mm(v),mm(v*.98),mm(v*1.02),ds(v)[0]),null,null]):i===8?ACME.split(',').map(z=>{const [D,t]=ud(z),c=ds(D-1/t);return [z,ob(mm(c[1]),mm(D-1.05/t),mm(D-.95/t),c[0]),null,null]}):TR.split(',').map(z=>{const [D,P]=z.split('x').map(Number);return ['Tr'+D+'\u00d7'+P,ob(f1(D-P),D-1.05*P,D-.95*P),null,null]})}
+const fm=x=>UNIT==='mm'?x.toFixed(2):(x/25.4).toFixed(3);
+const nomf=o=>{if(UNIT==='mm'){let s=o.v.toFixed(2);if(s.endsWith('0'))s=s.slice(0,-1);return s}return (o.v/25.4).toFixed(3)};
+const cell=o=>o?'<b>'+nomf(o)+'</b>'+(o.l?' <small>'+o.l+'</small>':'')+'<br><small>'+fm(o.lo)+'\u2013'+fm(o.hi)+'</small>':'\u2014';
+function tpRender(){$('tpCh').innerHTML=TPN.map((n,i)=>'<button type="button" class="tg'+(i===TPS?' on':'')+'" data-t="'+i+'">'+n+'</button>').join('');const q=nz($('tpQ').value);const R=tpRows(TPS).filter(r=>TPS===10||nz(r[0]).includes(q));$('tcBox').classList.toggle('hide',TPS!==10);$('tcDl').textContent='Major Ø ('+UNIT+')';$('tcPl').textContent=TCM==='t'?'Threads per inch':'Pitch ('+UNIT+')';$('tpT').innerHTML='<tr><th>Size</th><th>Cut tap</th><th>Form tap</th><th>Wire insert</th></tr>'+R.map(r=>'<tr><td>'+r[0]+'</td><td>'+cell(r[1])+'</td><td>'+cell(r[2])+'</td><td>'+cell(r[3])+'</td></tr>').join('');$('tpN').textContent=TPS===5||TPS===6?'Pipe threads: step-drill or ream deep tapered holes.':''}
+$('tpQ').addEventListener('input',tpRender);$('tpCh').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){TPS=+b.dataset.t;tpRender()}});
+let SPM='turn';
+function spLbl(){const mm=UNIT==='mm',u=mm?'mm':'in';$('spDl').textContent=(SPM==='mill'?'Cutter Ø':'Diameter')+' ('+u+')';$('spVl').textContent='Surface speed ('+(mm?'m/min':'SFM')+')';$('spFl').textContent=(SPM==='mill'?'Feed per tooth (':'Feed per rev (')+u+')';$('spZw').classList.toggle('hide',SPM!=='mill')}
+function spRun(){const D=+$('spD').value,V=+$('spV').value,f=+$('spF').value,z=+$('spZ').value||1,mx=+$('spX').value,e=$('spErr'),o=$('spRes');e.textContent='';
+  if(!(D>0)||!(V>0)||!(f>0)){o.textContent='';e.textContent='Enter diameter, surface speed and feed.';return}
+  const mm=UNIT==='mm',k=mm?1000:12,u=mm?'mm':'in',ml=SPM==='mill';let rpm=k*V/(Math.PI*D),L=[];
+  if(mx>0&&rpm>mx){rpm=mx;L.push('Capped at max RPM: actual surface speed '+(Math.PI*D*rpm/k).toFixed(1)+(mm?' m/min':' SFM'),'')}
+  const fn=ml?f*z:f,rate=fn*rpm,fd=mm?3:4,rd=mm?1:2;
+  L.push('Spindle: '+Math.round(rpm)+' RPM');if(ml)L.push('Feed per rev: '+fn.toFixed(fd)+' '+u);
+  L.push('Feed rate: '+rate.toFixed(rd)+(mm?' mm/min':' IPM'),'');
+  if(ml){L.push('G97 S'+Math.round(rpm)+' M03','G98 F'+rate.toFixed(rd))}
+  else{L.push('G97 S'+Math.round(rpm)+' M03','G99 F'+f,'','Constant surface speed:');if(mx>0)L.push('G50 S'+Math.round(mx));L.push('G96 S'+Math.round(V)+' M03','G99 F'+f)}
+  L.push('','(G98/G99 on Fanuc type A and Star; G94/G95 on type B/C. G96 S is '+(mm?'m/min under G21':'ft/min under G20')+'.)');o.textContent=L.join('\n')}
+['spD','spV','spF','spZ','spX'].forEach(i=>$(i).addEventListener('input',spRun));
+
+$('spM').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;SPM=b.dataset.m;[...$('spM').children].forEach(x=>x.classList.toggle('on',x===b));spLbl();spRun()});
+const MAT=[
+['Steel','1215 free-cutting','UNS G12150 · EN 1.0715 (11SMn30) · EN1A (230M07)','C ≤0.09, Mn 0.75–1.05, S 0.26–0.35, P 0.04–0.09','≈ 120–170 HB'],
+['Steel','1018 mild steel','UNS G10180 · ≈ C15E (1.1141) · 080M15 (EN32B)','C 0.15–0.20, Mn 0.60–0.90','≈ 120–150 HB'],
+['Steel','1045 / C45','UNS G10450 · EN 1.0503 (C45), 1.1191 (C45E) · EN8 (080M46)','C 0.43–0.50, Mn 0.60–0.90','≈ 170–210 HB; hardens to ~55 HRC'],
+['Steel','4140 / 42CrMo4','UNS G41400 · EN 1.7225 · EN19 (708M40)','C 0.38–0.43, Mn 0.75–1.0, Cr 0.8–1.1, Mo 0.15–0.25','Annealed ≈ 200 HB; QT ≈ 28–34 HRC; hardened to 50+ HRC'],
+['Steel','4340 / 34CrNiMo6','UNS G43400 · EN 1.6582 · EN24 (817M40)','C 0.38–0.43, Ni 1.65–2.0, Cr 0.7–0.9, Mo 0.2–0.3','Annealed ≈ 220 HB; QT ≈ 30–38 HRC'],
+['Steel','8620 / 21NiCrMo2','UNS G86200 · EN 1.6523 · EN362 (805M20)','C 0.18–0.23, Ni 0.4–0.7, Cr 0.4–0.6, Mo 0.15–0.25','Annealed ≤ 190 HB; case hardened 58–62 HRC'],
+['Steel','52100 / 100Cr6','UNS G52986 · EN 1.3505 · EN31 (535A99)','C 0.98–1.10, Cr 1.3–1.6, Mn 0.25–0.45','Annealed ≤ 207 HB; hardened 60–66 HRC'],
+['Tool steel','O1 / 90MnCrV8','AISI O1 · EN 1.2510 (100MnCrW4) / 1.2842 (90MnCrV8) · BO1','C 0.9, Mn 1.2, Cr 0.5, W 0.5, V 0.2','Annealed ≤ 220 HB; hardened 57–62 HRC'],
+['Tool steel','D2 / X153CrMoV12','AISI D2 · EN 1.2379 · BD2','C 1.5, Cr 12, Mo 0.8, V 0.9','Annealed ≤ 255 HB; hardened 58–62 HRC'],
+['Tool steel','H13 / X40CrMoV5-1','AISI H13 · EN 1.2344 · BH13','C 0.4, Cr 5.2, Mo 1.3, V 1.0','Annealed ≤ 235 HB; hardened 44–52 HRC'],
+['Tool steel','M2 HSS / HS6-5-2C','AISI M2 · EN 1.3343 · BM2','C 0.85, W 6.0, Mo 5.0, Cr 4.1, V 1.9','Annealed ≤ 255 HB; hardened 62–65 HRC'],
+['Stainless','303 free-machining','UNS S30300 · EN 1.4305 (X8CrNiS18-9) · 303S31 (EN58M)','C ≤0.15, Cr 17–19, Ni 8–10, Mn ≤2, S ≥0.15','≈ 160–200 HB (≤ 95 HRB annealed)'],
+['Stainless','304 / 304L','UNS S30400 · EN 1.4301 (X5CrNi18-10) · 304S31 (EN58E); 304L 1.4307','C ≤0.08 (L ≤0.03), Cr 18–20, Ni 8–10.5, Mn ≤2','≤ 201 HB (≤ 92 HRB)'],
+['Stainless','316 / 316L','UNS S31600 · EN 1.4401 · 316S31 (EN58J); 316L 1.4404; ISO 5832-1 (316LVM implant)','C ≤0.08 (L ≤0.03), Cr 16–18, Ni 10–14, Mo 2–3','≤ 217 HB (≤ 95 HRB)'],
+['Stainless','410','UNS S41000 · EN 1.4006 (X12Cr13) · 410S21 (EN56A)','C 0.08–0.15, Cr 11.5–13.5, Mn ≤1','Annealed ≈ 155–200 HB; hardened up to ~40–45 HRC'],
+['Stainless','17-4 PH','UNS S17400 · EN 1.4542 (X5CrNiCuNb16-4) · AISI 630','C ≤0.07, Cr 15–17.5, Ni 3–5, Cu 3–5, Nb 0.15–0.45','Cond. A ≤ 38 HRC; H900 ≥ 40 HRC (typ. ~44); H1025 ≥ 35 HRC'],
+['Stainless','2205 duplex','UNS S32205 / S31803 · EN 1.4462 (X2CrNiMoN22-5-3)','C ≤0.03, Cr 22–23, Ni 4.5–6.5, Mo 3–3.5, N 0.14–0.2','≤ 293 HB (≤ 31 HRC)'],
+['Aluminium','6082-T6','EN AW-6082 (AlSi1MgMn) · UNS A96082 · HE30','Si 0.7–1.3, Mg 0.6–1.2, Mn 0.4–1.0, Fe ≤0.5','≈ 95 HB'],
+['Aluminium','6061-T6','EN AW-6061 (AlMg1SiCu) · UNS A96061','Mg 0.8–1.2, Si 0.4–0.8, Cu 0.15–0.4, Cr 0.04–0.35','≈ 95 HB'],
+['Aluminium','7075-T6','EN AW-7075 (AlZn5.5MgCu) · UNS A97075','Zn 5.1–6.1, Mg 2.1–2.9, Cu 1.2–2.0, Cr 0.18–0.28','≈ 150 HB'],
+['Aluminium','2011-T3 free-cutting','EN AW-2011 (AlCu6BiPb) · UNS A92011','Cu 5.0–6.0, Bi 0.2–0.6, Pb 0.2–0.6','≈ 95 HB'],
+['Aluminium','2024-T351','EN AW-2024 (AlCu4Mg1) · UNS A92024','Cu 3.8–4.9, Mg 1.2–1.8, Mn 0.3–0.9','≈ 120 HB'],
+['Copper alloys','Free-cutting brass','EN CW614N (CuZn39Pb3) · CZ121 · ≈ UNS C36000 / C38500','Cu 57–59, Pb 2.5–3.5, Zn balance','≈ 80–130 HB depending on temper'],
+['Copper alloys','Copper C110 (ETP)','UNS C11000 · EN CW004A (Cu-ETP) · C101 (OFE) is the oxygen-free grade','Cu ≥ 99.9','Annealed ≈ 40–50 HB; hard drawn ≈ 90–110 HB'],
+['Copper alloys','Beryllium copper','UNS C17200 · EN CW101C (CuBe2)','Be 1.8–2.0, Co+Ni ≥ 0.2, Cu balance','Annealed ≈ 60–78 HRB; aged ≈ 36–42 HRC'],
+['Titanium','Ti-6Al-4V (Gr 5) / ELI (Gr 23)','UNS R56400 (Gr 5) · EN 3.7165 (Gr 5), 3.7164 (Gr 23 ELI) · AMS 4928 · TC4','Al 5.5–6.75, V 3.5–4.5, Fe ≤0.3 (ELI ≤0.25), O ≤0.2 (ELI ≤0.13), Ti balance','≈ 30–36 HRC'],
+['Titanium','CP titanium Gr 2','UNS R50400 · EN 3.7035','Ti ≥ 98.9, Fe ≤0.30, O ≤0.25','≈ 80–90 HRB'],
+['Nickel alloy','Inconel 718','UNS N07718 · EN 2.4668 (NiCr19Fe19Nb5Mo3) · AMS 5662 / 5663','Ni 50–55, Cr 17–21, Fe balance (~18), Nb 4.75–5.5, Mo 2.8–3.3, Ti 0.65–1.15, Al 0.2–0.8','Solution treated ≈ 20–30 HRC; aged ≈ 36–44 HRC'],
+['Plastic','PEEK','Victrex PEEK 450G · Ketron / Zeniva PEEK','Polyether ether ketone (semi-crystalline); GF30 / CF30 filled grades also common','Rockwell M ≈ 99; Shore D ≈ 85'],
+['Plastic','POM acetal (Delrin)','POM-C copolymer (Hostaform, Ultraform) · POM-H homopolymer (Delrin)','Polyoxymethylene','Rockwell M ≈ 80 (C) to 94 (H); Shore D ≈ 80–85']
+];
+MAT.push(
+['Stainless','420','UNS S42000 · EN 1.4021 (X20Cr13), 1.4028 (X30Cr13) · 420S37 (EN56C)','C 0.15–0.40, Cr 12–14, Mn ≤1','Annealed ≤ 241 HB; hardened up to ~50 HRC'],
+['Stainless','15-5 PH','UNS S15500 · EN 1.4545 (X5CrNiCuNb15-5)','C ≤0.07, Cr 14–15.5, Ni 3.5–5.5, Cu 2.5–4.5, Nb 0.15–0.45','Cond. A ≤ 38 HRC; H900 ≥ 40 HRC; H1025 ≥ 35 HRC'],
+['Non-ferrous','Phosphor bronze CuSn6','EN CW451K (CuSn6) · PB102 · UNS C51900','Sn 5.5–7.0, P 0.01–0.4, Cu balance','≈ 80–180 HV depending on temper'],
+['Super alloys','Inconel 625','UNS N06625 · EN 2.4856 (NiCr22Mo9Nb) · AMS 5666','Ni ≥58, Cr 20–23, Mo 8–10, Nb 3.15–4.15, Fe ≤5','Annealed ≈ 150–220 HB'],
+['Super alloys','Inconel X-750','UNS N07750 · EN 2.4669 (NiCr15Fe7TiAl) · AMS 5667 / 5698','Ni ≥70, Cr 14–17, Fe 5–9, Ti 2.25–2.75, Al 0.4–1.0, Nb 0.7–1.2','Annealed ≈ 80–95 HRB; aged ≈ 30–40 HRC'],
+['Super alloys','Waspaloy','UNS N07001 · AMS 5706 / 5708','Ni bal (~58), Cr 18–21, Co 12–15, Mo 3.5–5, Ti 2.75–3.25, Al 1.2–1.6','Aged ≈ 36–42 HRC'],
+['Super alloys','Hastelloy C-276','UNS N10276 · EN 2.4819 (NiMo16Cr15W)','Ni bal, Mo 15–17, Cr 14.5–16.5, Fe 4–7, W 3–4.5, Co ≤2.5','≈ 85–95 HRB (≤ 100 HRB)'],
+['Super alloys','Monel 400','UNS N04400 · EN 2.4360 (NiCu30Fe)','Ni ≥63, Cu 28–34, Fe ≤2.5, Mn ≤2','Annealed ≈ 110–150 HB'],
+['Super alloys','Monel K-500','UNS N05500 · EN 2.4375 (NiCu30Al3Ti)','Ni 63–70, Cu 27–33, Al 2.3–3.15, Ti 0.35–0.85','Aged ≈ 27–35 HRC'],
+['Super alloys','A-286 (Fe-based)','UNS S66286 · EN 1.4980 · AMS 5731 / 5737','Fe bal, Ni 24–27, Cr 13.5–16, Mo 1–1.5, Ti 1.9–2.35, V 0.1–0.5','Annealed ≈ 80–95 HRB; aged ≈ 30–38 HRC'],
+['Super alloys','MP35N (Co-based)','UNS R30035 · AMS 5844 · ISO 5832-6 / ASTM F562 (implant)','Co 33–37, Ni 33–37, Cr 19–21, Mo 9–10.5','≈ 35–55 HRC depending on cold work and ageing'],
+['Super alloys','L-605 / Haynes 25 (Co-based)','UNS R30605 · AMS 5537 · ISO 5832-5','Co bal (~50), Cr 19–21, W 14–16, Ni 9–11, Fe ≤3, Mn 1–2','≈ 20–25 HRC solution treated; work hardens fast'],
+['Plastic','PTFE','Teflon (brand) · virgin or glass/bronze filled','Polytetrafluoroethylene','Shore D ≈ 50–60']
+);
+MAT.push(
+['Stainless','2101 lean duplex','UNS S32101 · EN 1.4162 (X2CrMnNiN21-5-1) · LDX 2101','C ≤0.04, Cr 21–22, Mn 4–6, Ni 1.35–1.7, Mo 0.1–0.8, Cu 0.1–0.8, N 0.20–0.25','≈ 230–290 HB (≤ 32 HRC)'],
+['Stainless','2304 lean duplex','UNS S32304 · EN 1.4362 (X2CrNiN23-4)','C ≤0.03, Cr 21.5–24.5, Ni 3–5.5, Mo 0.05–0.6, Cu 0.05–0.6, N 0.05–0.20','≈ 230–290 HB (≤ 32 HRC)'],
+['Stainless','2507 super duplex','UNS S32750 · EN 1.4410 (X2CrNiMoN25-7-4) · SAF 2507','C ≤0.03, Cr 24–26, Ni 6–8, Mo 3–5, Cu ≤0.5, N 0.24–0.32','≈ 250–310 HB (≤ 32 HRC)'],
+['Stainless','Zeron 100 / S32760 super duplex','UNS S32760 · EN 1.4501 (X2CrNiMoCuWN25-7-4) · Zeron 100','C ≤0.03, Cr 24–26, Ni 6–8, Mo 3–4, Cu 0.5–1.0, W 0.5–1.0, N 0.2–0.3','≈ 250–310 HB (≤ 32 HRC)'],
+['Stainless','Ferralium 255 / S32550 super duplex','UNS S32550 · EN 1.4507 (X2CrNiMoCuN25-6-3) · Ferralium 255','C ≤0.04, Cr 24–27, Ni 4.5–6.5, Mo 2–4, Cu 1.5–2.5, N 0.10–0.25','≈ 250–302 HB (≤ 32 HRC)']
+);
+const CAT={Steel:'Carbon & alloy steel','Tool steel':'Tool steel',Aluminium:'Non-ferrous','Copper alloys':'Non-ferrous',Titanium:'Non-ferrous','Nickel alloy':'Super alloys',Plastic:'Plastics','Super alloys':'Super alloys'};
+const ORD=['Stainless','Carbon & alloy steel','Tool steel','Non-ferrous','Super alloys','Plastics'];
+MAT.forEach(m=>{m[5]=m[0];m[0]=CAT[m[0]]||m[0]});
+MAT.sort((a,b)=>ORD.indexOf(a[0])-ORD.indexOf(b[0]));
+const HR={
+'1215 free-cutting':'≈ 120–190 HB (hot rolled to cold drawn)',
+'1018 mild steel':'≈ 120–170 HB (hot rolled to cold drawn)',
+'1045 / C45':'≈ 170–230 HB as supplied; up to ~55 HRC hardened',
+'4140 / 42CrMo4':'≈ 190–300 HB (annealed to pre-hard, ~28–34 HRC); up to ~54 HRC hardened',
+'4340 / 34CrNiMo6':'≈ 210–330 HB (annealed to QT, ~30–38 HRC); up to 50+ HRC hardened',
+'8620 / 21NiCrMo2':'≈ 150–200 HB core; case hardened 58–62 HRC',
+'52100 / 100Cr6':'≈ 180–210 HB annealed; 58–66 HRC hardened',
+'O1 / 90MnCrV8':'≈ 190–230 HB annealed; 57–62 HRC hardened',
+'D2 / X153CrMoV12':'≈ 220–260 HB annealed; 58–62 HRC hardened',
+'H13 / X40CrMoV5-1':'≈ 190–235 HB annealed; 44–52 HRC hardened',
+'M2 HSS / HS6-5-2C':'≈ 220–260 HB annealed; 62–65 HRC hardened',
+'303 free-machining':'≈ 80–95 HRB annealed (150–220 HB incl. cold drawn)',
+'304 / 304L':'≈ 80–92 HRB annealed; cold worked up to ~30 HRC',
+'316 / 316L':'≈ 75–95 HRB annealed; cold worked up to ~30 HRC',
+'410':'≈ 150–230 HB annealed; 25–45 HRC hardened and tempered',
+'2205 duplex':'≈ 220–290 HB (≤ 31 HRC)',
+'420':'≤ 241 HB annealed; 45–52 HRC hardened',
+'15-5 PH':'Cond. A ≤ 38 HRC; aged ≈ 31–45 HRC',
+'6082-T6':'≈ 35 HB (O) to 95 HB (T6)',
+'6061-T6':'≈ 30 HB (O) to 95 HB (T6)',
+'7075-T6':'≈ 60 HB (O) to 150 HB (T6)',
+'2011-T3 free-cutting':'≈ 95–110 HB (T3 to T8)',
+'2024-T351':'≈ 47 HB (O) to 120 HB (T351)',
+'Free-cutting brass':'≈ 60–130 HB (soft to hard temper)',
+'Copper C110 (ETP)':'≈ 40–50 HB annealed; 85–110 HB hard drawn',
+'Beryllium copper':'≈ 60–78 HRB annealed; 36–42 HRC aged',
+'Phosphor bronze CuSn6':'≈ 80–180 HV depending on temper',
+'Ti-6Al-4V (Gr 5) / ELI (Gr 23)':'≈ 30–40 HRC (annealed to solution treated and aged)',
+'CP titanium Gr 2':'≈ 80–90 HRB (~150–200 HB)',
+'Inconel 718':'≈ 20–30 HRC solution treated; 36–46 HRC aged',
+'Inconel 625':'≈ 150–220 HB annealed; higher when cold worked',
+'Inconel X-750':'≈ 80–95 HRB annealed; 30–40 HRC aged',
+'Waspaloy':'≈ 25–42 HRC (solution treated to aged)',
+'Hastelloy C-276':'≈ 85–100 HRB annealed; higher when cold worked',
+'Monel 400':'≈ 110–150 HB annealed; cold worked up to ~25 HRC',
+'A-286 (Fe-based)':'≈ 80–95 HRB annealed; 30–38 HRC aged',
+'MP35N (Co-based)':'≈ 25–55 HRC (annealed to cold worked and aged)',
+'L-605 / Haynes 25 (Co-based)':'≈ 20–25 HRC annealed; 40+ HRC cold worked',
+'PEEK':'Rockwell M ≈ 99; Shore D ≈ 85–87',
+'POM acetal (Delrin)':'Rockwell M ≈ 80 (C) to 94 (H); Shore D ≈ 80–85',
+'PTFE':'Shore D ≈ 50–65'
+};
+MAT.forEach(m=>{if(HR[m[1]])m[4]=HR[m[1]]});
+const VER={
+'Inconel 625':{c:'Ni ≥58, Cr 20–23, Mo 8–10, Nb+Ta 3.15–4.15, Fe ≤5',n:'Composition and UNS/EN number checked; hardness not verified.',s:[['Special Metals data (table)','https://pmc.ncbi.nlm.nih.gov/articles/PMC7941307/table/table1'],['SSA data sheet (AMS 5666)','https://www.ssa-corp.com/documents/Data%20Sheet%20625-Nickel-Inconel-625-AMS-5666-UNSN06625.pdf']]},
+'Hastelloy C-276':{c:'Ni bal (~57), Cr 16, Mo 16, Fe 5, W 4, Co ≤2.5, Mn ≤1, C ≤0.01 (nominal)',n:'Composition and UNS number checked; EN number and hardness not verified.',s:[['Haynes datasheet','https://haynesintl.com/en/datasheet/hastelloy-c-276-alloy/']]},
+'Monel K-500':{c:'Ni ≥63, Cu 27–33, Al 2.30–3.15, Ti 0.35–0.85, Fe ≤2, Mn ≤1.5',h:'Hot-finished aged 27–38 HRC (265–346 HB); annealed and aged 24–35 HRC; annealed 75–90 HRB',n:'Composition, hardness and UNS/EN number checked.',s:[['Special Metals data (HP Alloys)','https://www.hpalloys.com/alloys/k500'],['Hardness table (Smith Metal)','https://www.smithmetal.com/pdf/nickel/monel-k500.pdf']]},
+'Monel 400':{c:'Ni ≥63, Cu 28–34, Fe ≤2.5, Mn ≤2',n:'Composition checked; hardness not verified.',s:[['Special Metals table (Xometry)','https://www.xometry.com/resources/materials/what-is-monel']]},
+'17-4 PH':{c:'C ≤0.07, Cr 15–17.5, Ni 3–5, Cu 3–5, Nb+Ta 0.15–0.45, Mn ≤1, Si ≤1',h:'Cond. A ≤ 38 HRC (363 HB max); H900 40–47 HRC; H925 38–45 HRC',n:'Composition and hardness checked; EN number not verified.',s:[['Atlas Steels data sheet','https://atlassteels.com.au/wp-content/uploads/2021/07/Stainless-Steel-630-17-4PH-Grade-Data-Sheet-28-04-21.pdf'],['Jacquet technical sheet','https://usa.myjacquet.com/wp-content/uploads/sites/55/2025/08/Technical_Sheet_17-4_PH.pdf']]}
+};
+MAT.forEach(m=>{const v=VER[m[1]];if(v){if(v.c)m[3]=v.c;if(v.h)m[4]=v.h;m[6]=v}});
+let MG='All';
+const src=m=>m[6]?'<div class="s"><b>Sources</b> '+m[6].s.map(x=>'<a href="'+x[1]+'" target="_blank" rel="noopener">'+x[0]+'</a>').join(' · ')+'<br>'+m[6].n+'</div>':'';
+function matRender(){const q=$('matQ').value.toLowerCase();
+  $('matCh').innerHTML=['All',...new Set(MAT.map(m=>m[0]))].map(g=>'<button type="button" class="tg'+(g===MG?' on':'')+'" data-g="'+g+'">'+g+'</button>').join('');
+  $('matList').innerHTML=MAT.filter(m=>(MG==='All'||m[0]===MG)&&nz(m.slice(0,6).join('|')).includes(nz(q))).map(m=>'<div class="card"><b>'+m[1]+'</b> <button type="button" class="cp1" data-i="'+MAT.indexOf(m)+'" style="float:right;padding:2px 10px;font-size:12px">Copy</button><span class="s">'+m[5]+'</span><div class="s"><b>Equivalents</b> '+m[2]+'</div><div class="s"><b>Composition %</b> '+m[3]+'</div><div class="s"><b>Hardness (range)</b> '+m[4]+'</div>'+src(m)+'</div>').join('')||'<p class="s">No match.</p>'}
+$('matQ').addEventListener('input',matRender);
+function nz(s){return String(s).toLowerCase().replace(/[\s.\-\/()]/g,'')}
+function cpy(t,ok){const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(x){}a.remove()};try{navigator.clipboard.writeText(t).then(ok,fb)}catch(x){fb()}}
+$('matList').addEventListener('click',e=>{const b=e.target.closest('.cp1');if(!b)return;const m=MAT[+b.dataset.i];cpy(m[1]+' ('+m[0]+')\nEquivalents: '+m[2]+'\nComposition %: '+m[3]+'\nHardness: '+m[4],()=>{b.textContent='Copied';setTimeout(()=>{b.textContent='Copy'},1200)})});
+$('matCh').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){MG=b.dataset.g;matRender()}});
+const go=p=>{TOOL=p==='pb'?'pb':'nose';$('home').classList.toggle('hide',p!=='home');$('nose').classList.toggle('hide',!(p==='nose'||p==='pb'));['thr','tmill','hx','drill','sf','mat','spd','tap'].forEach(k=>$(k).classList.toggle('hide',p!==k));$('ttl').textContent=TOOL==='pb'?'Profile builder':'Nose R calc';const pv=$('sv').parentNode;if(pv&&pv.classList){if(TOOL==='pb'){$('ttl').parentNode.after(pv);pv.classList.add('pin')}else{pv.classList.remove('pin');$('out').parentNode.before(pv)}}if(p==='thr'){thrStep(1)}else if(p==='tmill'){tmRun()}else if(p==='hx'){hxRun()}else if(p==='drill'){drRun()}else if(p==='sf'){sfRun()}else if(p==='mat'){matRender()}else if(p==='spd'){spRun()}else if(p==='tap'){tpRender()}else{if(TOOL==='pb'){renderSteps();renderSug()}run()}window.scrollTo(0,0)};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));$('bk').onclick=()=>go('home');
+fill();loaded=true;run();
+
+let TCM='p';
+function crow(){const K=UNIT==='in'?25.4:1,Dm=(+$('tcD').value)*K,x=+$('tcP').value,al=+$('tcA').value;if(!(Dm>0&&x>0&&al>0&&al<180))return [];
+  const Hp=1/(2*Math.tan(al*Math.PI/360)),hp=Math.abs(al-60)<.01?.6495:Math.abs(al-55)<.01?.6403:al<=30?.5:Math.min(Math.max(.75*Hp,.4),.6495),c=2*hp,cf=.5234*c,ins=Math.abs(al-60)<.01;
+  const lb='\u00d8'+$('tcD').value+' '+UNIT+(TCM==='t'?' \u00d7 '+x+' TPI':' \u00d7 '+x+' pitch')+' \u00b7 '+al+'\u00b0';
+  const mk=(D,P,sn)=>{const nc=D-c*.75*P,nf=D-cf*.7*P,ni=D+.3*P,s=sn?sn:y=>[y,''];const q=s(nc),r=s(nf),t=s(ni);return [lb,ob(q[0],D-c*.8*P,D-c*.65*P,q[1]),ob(r[0],D-cf*.75*P,D-cf*.65*P,r[1]),ins?ob(t[0],D+.25*P,D+.35*P,t[1]):null]};
+  if(TCM==='t'){const D=Dm/25.4,P=1/x,r=mk(D,P,y=>{const d=ds(y);return [d[1],d[0]]});return [[r[0]].concat([r[1],r[2],r[3]].map(o=>o&&ob(mm(o.v),mm(o.lo),mm(o.hi),o.l)))]}
+  return [mk(Dm,x*K)]}
+['tcD','tcP','tcA'].forEach(i=>$(i).addEventListener('input',tpRender));
+$('tcAc').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){$('tcA').value=b.dataset.a;tpRender()}});
+$('tcM').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===TCM)return;const K=UNIT==='in'?25.4:1,x=+$('tcP').value;if(x>0)$('tcP').value=b.dataset.m==='t'?+(25.4/(x*K)).toPrecision(4):+(25.4/x/K).toPrecision(4);TCM=b.dataset.m;[...$('tcM').children].forEach(y=>y.classList.toggle('on',y===b));tpRender()});
+const UCONV=[['hA','hB','hL','hC','hE','dD','dDepth','dL','mD','mP','mL','mC','mFz','sfR','sfF','sfD','sfFz','sfS','spD','spF','tcD','tcP','bsx','cx','cz','cr','ax1','az1','ax2','az2','ar','x1','z1','c1','x2','z2','c2','tip'],['mV','spV'],['sfRa','sfRa2']];
+function setUnit(u){const from=UNIT;UNIT=u;
+  if(from!==u){const to=u==='in',k=[to?1/25.4:25.4,to?3.28084:1/3.28084,to?39.37:1/39.37];
+    UCONV.forEach((ids,i)=>ids.forEach(id=>{const el=$(id);if(!el||el.value===''||(id==='tcP'&&TCM==='t'))return;const x=parseFloat(el.value);if(!isFinite(x))return;el.value=''+(+(x*k[i]).toPrecision(4))}))}
+  if(from!==u){convST(u==='in'?1/25.4:25.4);const dc=$('dec');if(u==='in'&&dc.value==='3')dc.value='4';if(u==='mm'&&dc.value==='4')dc.value='3'}
+  try{localStorage.setItem('cncUnit',u)}catch(e){}
+  $('uSw').setAttribute('aria-checked',u==='in'?'true':'false');$('uMm').classList.toggle('on',u==='mm');$('uIn').classList.toggle('on',u==='in');
+  $('mVl').textContent='Surface speed ('+(u==='in'?'SFM':'m/min')+')';
+  $('sfRal').textContent=$('sfRa2l').textContent='Finish you want, Ra in '+(u==='in'?'µin':'µm');
+  spLbl();if(ST.length)renderSteps();[hxRun,drRun,tmRun,sfRun,spRun,tpRender,run].forEach(fn=>{try{fn()}catch(e){}})}
+$('uSw').onclick=()=>setUnit(UNIT==='mm'?'in':'mm');$('uMm').onclick=()=>setUnit('mm');$('uIn').onclick=()=>setUnit('in');
+try{setUnit(localStorage.getItem('cncUnit')==='in'?'in':'mm')}catch(e){setUnit('mm')}
+
+try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js')}catch(e){}
+</script></body></html>
